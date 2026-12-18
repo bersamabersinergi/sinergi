@@ -168,6 +168,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
 .chat-head button{margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.15rem;cursor:pointer}
 .chat-body{flex:1;overflow-y:auto;padding:1rem;background:var(--surface2);display:flex;flex-direction:column;gap:.6rem}
 .msg{max-width:86%;padding:.65rem .9rem;border-radius:16px;font-size:.93rem;line-height:1.5;white-space:pre-line}
+.msg strong{font-weight:800}
 .msg.bot{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
 .msg.user{background:var(--blue);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
 .msg a.wa-link{display:inline-flex;margin-top:.55rem;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;
@@ -430,7 +431,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
   <div class="chat-body" id="chatBody" aria-live="polite"></div>
   <div class="chips" id="chatChips"></div>
   <form class="chat-form" id="chatForm">
-    <input id="chatInput" type="text" placeholder="Tulis pertanyaan…" autocomplete="off" aria-label="Tulis pertanyaan">
+    <input id="chatInput" type="text" placeholder="Ceritakan keluhan… mis. laptop lemot" autocomplete="off" aria-label="Tulis pertanyaan">
     <button type="submit" aria-label="Kirim pertanyaan">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
     </button>
@@ -485,12 +486,529 @@ var fab = document.getElementById("chatFab"),
     input = document.getElementById("chatInput"),
     greeted = false;
 
-var QUICK = ["Harga servis berapa?","Laptop saya lemot","Servis HP","Printer bermasalah","Pasang CCTV","Jam buka & lokasi"];
+/* === MESIN CHAT (logika murni, tanpa DOM) ===
+   Pengetahuan asisten diambil dari isi website SinergiIT:
+   layanan, cara order, jam operasional, dan FAQ yang tampil di halaman ini. */
+var WA_NUMBER = "0822-4240-5919";
 
+function normText(s){
+  return (" " + String(s||"").toLowerCase()
+    .replace(/[^a-z0-9]+/g," ")
+    .replace(/\s+/g," ") + " ");
+}
+function hasAny(t, words){
+  for(var i=0;i<words.length;i++){ if(t.indexOf(words[i]) !== -1) return true; }
+  return false;
+}
+
+var DEVICE_WORDS = [
+  {id:"printer", words:[" printer "," epson "," canon "," brother "," deskjet "," inkjet "," laserjet "]},
+  {id:"cctv",    words:[" cctv "," kamera pengawas "," dvr "," nvr "," hikvision "," dahua "," ezviz "," imou "]},
+  {id:"laptop",  words:[" laptop "," notebook "," komputer "," pc "," cpu "," asus "," acer "," lenovo "," dell "," msi "," axioo "," pavilion "," vivobook "," thinkpad "," ideapad "]},
+  {id:"hp",      words:[" hp "," handphone "," smartphone "," ponsel "," iphone "," samsung "," xiaomi "," redmi "," oppo "," vivo "," realme "," infinix "," tecno "," itel "," android "]}
+];
+var BRAND_WORDS = [" asus "," acer "," lenovo "," dell "," msi "," axioo "," advan "," epson "," canon "," brother ",
+  " samsung "," xiaomi "," redmi "," oppo "," vivo "," realme "," infinix "," iphone "," tecno "," itel ",
+  " hikvision "," dahua "," ezviz "," imou "," hp pavilion "," vivobook "," thinkpad "," ideapad "];
+
+function detectDevice(t){
+  /* "laptop hp" = laptop merek HP, bukan handphone */
+  if(hasAny(t,[" laptop "," notebook "," komputer "])) return "laptop";
+  for(var i=0;i<DEVICE_WORDS.length;i++){
+    if(hasAny(t, DEVICE_WORDS[i].words)) return DEVICE_WORDS[i].id;
+  }
+  return null;
+}
+
+/* gejala diurutkan dari yang paling spesifik */
+var SYMPTOMS = [
+  {id:"bootloop",  words:["bootloop","stuck logo","mentok logo","logo terus","restart terus","nyala mati nyala"]},
+  {id:"paperjam",  words:["paper jam","kertas macet","kertas nyangkut","kertas tersangkut","kertas tidak keluar","kertas tidak mau masuk","narik kertas"]},
+  {id:"hasilcetak",words:["bergaris","garis garis","tinta tidak keluar","tinta nggak keluar","tinta gak keluar","hasil pudar","warna tidak keluar","warna hilang","hasil cetak","ngeprint kosong","print kosong","blank saat print","tinta bocor","tinta habis"]},
+  {id:"offline",   words:["offline","tidak terdeteksi","tidak kedetect","tidak connect","tidak konek","lampu berkedip","error terus","tidak bisa print","tidak bisa ngeprint","gagal print"]},
+  {id:"pantau",    words:["pantau dari hp","lihat dari hp","tidak bisa dilihat","tidak bisa dibuka di hp","aplikasi cctv","online cctv","cctv offline","tidak online"]},
+  {id:"rekaman",   words:["tidak merekam","rekaman hilang","rekaman tidak ada","playback","harddisk cctv","hdd cctv","tidak tersimpan"]},
+  {id:"gambar",    words:["gambar gelap","gambar buram","buram","berbayang","kamera mati","gambar hitam","layar hitam cctv","malam gelap","infrared","gambar pecah","no video","tidak ada gambar"]},
+  {id:"layar",     words:["retak","pecah","layar retak","layar pecah","lcd retak","lcd pecah","layar bergaris","layar berkedip","flicker","touchscreen error","touchscreen tidak","sentuh tidak","layar blank","layar hitam","layar mati","ganti lcd","ganti layar"]},
+  {id:"baterai",   words:["kembung","ngedrop","baterai kembung","batre kembung","baterai ngedrop","batre ngedrop","baterai drop","cepat habis","boros baterai","baterai bocor","ganti baterai","ganti batre"]},
+  {id:"cas",       words:["tidak bisa dicas","tidak bisa di cas","tidak ngecas","tidak mengecas","tidak bisa cas","gagal cas","konektor cas","port cas","charging","tidak masuk daya","cas tidak masuk","dicas tidak nambah","dicas tidak bertambah"]},
+  {id:"mati",      words:[" mati ","mati total","tidak menyala","tidak nyala","gak nyala","nggak nyala","tidak hidup","no power","mati sendiri","tiba tiba mati","mendadak mati"]},
+  {id:"panas",     words:["cepat panas","panas banget","overheat","panas","kipas bunyi","kipas berisik","bunyi kipas","panas terus"]},
+  {id:"lemot",     words:["lemot","lelet","lambat","ngelag","nge lag","loading lama","loading terus","sering hang","hang terus","berat banget","lemot banget","storage penuh","penyimpanan penuh","memori penuh"]},
+  {id:"software",  words:["blue screen","bsod","virus","malware","install ulang","instal ulang","install windows","instal windows","error windows","aplikasi error","sering restart","restart sendiri","windows rusak","lupa password","terkunci"]},
+  {id:"keyboard",  words:["keyboard","tombol lepas","tombol tidak","touchpad","kursor gerak sendiri"]},
+  {id:"wifi",      words:["wifi tidak","tidak bisa wifi","wifi hilang","internet tidak","tidak bisa internet","sinyal hilang","tidak ada sinyal"]},
+  {id:"upgrade",   words:["upgrade ssd","upgrade ram","tambah ram","ganti ssd","pasang ssd","tambah memori","upgrade laptop","upgrade komputer"]}
+];
+function detectSymptom(t){
+  for(var i=0;i<SYMPTOMS.length;i++){
+    if(hasAny(t, SYMPTOMS[i].words)) return SYMPTOMS[i].id;
+  }
+  return null;
+}
+
+/* Basis pengetahuan keluhan: sebab umum, cek aman sendiri,
+   solusi layanan SinergiIT (sesuai website), dan pertanyaan lanjutan. */
+var KB = {
+"laptop:lemot":{judul:"laptop/komputer lemot",
+  sebab:["masih memakai harddisk (HDD) lama yang sudah lambat","RAM kecil untuk aplikasi yang dipakai","penyimpanan hampir penuh atau sistem menumpuk aplikasi latar"],
+  cek:["restart perangkat, lalu tutup aplikasi yang tidak dipakai","cek sisa ruang penyimpanan — sisakan ruang kosong yang lega","perhatikan apakah lemotnya sejak update/install aplikasi tertentu"],
+  layanan:"Di SinergiIT, solusi paling terasa biasanya **upgrade ke SSD dan/atau tambah RAM**, sekalian perawatan dan install ulang bila sistemnya sudah berat. Kami bantu pilihkan kapasitas sesuai kebutuhan dan anggaran.",
+  tanya:"Boleh tahu, sudah coba restart dan cek sisa penyimpanannya?",
+  opsi:[
+    {label:"Sudah restart, tetap lemot",jawab:"Kalau sudah restart tapi tetap lemot, kemungkinan besar dari HDD/RAM atau sistemnya. Upgrade SSD biasanya membuat laptop lama terasa jauh lebih kencang. Sebutkan merek & tipe laptop Anda, nanti admin bantu cek pilihan SSD/RAM yang cocok dan estimasinya."},
+    {label:"Penyimpanan hampir penuh",jawab:"Penyimpanan yang hampir penuh memang membuat laptop berat. Pindahkan file besar (video/foto) ke tempat lain dan hapus file yang tidak perlu — tapi jangan menghapus folder sistem. Kalau ruangnya tetap sempit, upgrade SSD berkapasitas lebih besar bisa jadi solusi sekalian mempercepat."},
+    {label:"Lemot sejak update/install aplikasi",jawab:"Kalau lemotnya mulai sejak update atau install aplikasi, bisa jadi sistem/aplikasinya yang bermasalah. Kami bisa bantu pengecekan software sampai install ulang bila perlu — data penting sebaiknya dicadangkan dulu, sampaikan ke admin bila perlu dibantu backup."}]},
+"laptop:mati":{judul:"laptop/komputer mati total / tidak menyala",
+  sebab:["adaptor/charger atau baterai bermasalah","RAM kotor/longgar","kerusakan di motherboard atau komponen daya"],
+  cek:["pastikan adaptor tercolok dan lampu indikatornya menyala (bila ada)","coba lepas baterai (bila bisa dilepas) lalu nyalakan hanya dengan adaptor","jangan dipaksakan menyala berulang kali"],
+  layanan:"SinergiIT melayani perbaikan kerusakan hardware laptop & komputer. Perangkat mati total perlu pengecekan langsung agar penyebabnya pasti, baru estimasi biayanya disampaikan.",
+  tanya:"Lampu indikator charger/baterainya ada yang menyala?",
+  opsi:[
+    {label:"Tidak ada lampu sama sekali",jawab:"Tidak ada lampu sama sekali mengarah ke adaptor atau jalur daya di motherboard. Jangan dibongkar sendiri ya — jadwalkan pengecekan lewat admin agar tidak merembet ke komponen lain."},
+    {label:"Lampu menyala tapi layar blank",jawab:"Lampu menyala tapi layar blank sering dari RAM atau layar/panelnya. Coba sambungkan ke monitor/TV lain bila ada untuk membedakan; hasil cek itu sampaikan ke admin, sangat membantu diagnosa awal."},
+    {label:"Menyala sebentar lalu mati",jawab:"Menyala sebentar lalu mati bisa dari panas berlebih, baterai/adaptor lemah, atau motherboard. Catat kira-kira berapa detik sampai mati dan apakah kipasnya berbunyi, lalu sampaikan ke admin untuk diagnosa awal."}]},
+"laptop:panas":{judul:"laptop cepat panas / kipas berisik",
+  sebab:["debu menumpuk di kipas dan heatsink","pasta prosesor sudah kering","aplikasi berat berjalan terus di latar"],
+  cek:["pakai laptop di permukaan datar dan keras, jangan di atas kasur/bantal","tutup aplikasi berat yang tidak dipakai","perhatikan apakah panasnya disertai mati sendiri"],
+  layanan:"SinergiIT melayani perawatan berkala laptop — pembersihan kipas/heatsink dan penggantian pasta termal termasuk dalam servis perawatan kami.",
+  tanya:"Panasnya sampai membuat laptop mati sendiri?",
+  opsi:[
+    {label:"Iya, sampai mati sendiri",jawab:"Kalau sampai mati sendiri, itu tanda perlindungan panas bekerja — sebaiknya segera dirawat sebelum komponen lain kena dampaknya. Sampaikan merek & tipe laptopnya ke admin untuk jadwal perawatan."},
+    {label:"Tidak mati, hanya panas & berisik",jawab:"Panas dan kipas berisik tanpa mati biasanya cukup dibersihkan dan diganti pasta termalnya. Perawatan berkala seperti ini juga membuat laptop lebih awet dan tidak lemot karena kepanasan."}]},
+"laptop:layar":{judul:"layar laptop bermasalah",
+  sebab:["panel LCD rusak/retak","kabel fleksibel layar longgar atau rusak","pengaturan/driver tampilan bermasalah (untuk gejala berkedip)"],
+  cek:["perhatikan apakah garis/retaknya tetap di tempat yang sama","coba sambungkan ke monitor/TV lain — kalau di sana normal, masalahnya di layar laptop","foto kondisi layarnya untuk dikirim ke admin"],
+  layanan:"SinergiIT melayani penggantian layar laptop yang pecah, bergaris, atau berkedip. Harga tergantung ukuran dan tipe panelnya, jadi merek & tipe laptop sangat membantu pengecekan stok.",
+  tanya:"Gejala layarnya yang mana?",
+  opsi:[
+    {label:"Retak / pecah",jawab:"Layar retak perlu diganti panelnya. Kirim foto layarnya beserta merek & tipe laptop ke admin agar dicekkan ketersediaan panel dan estimasinya."},
+    {label:"Bergaris / berkedip",jawab:"Bergaris/berkedip bisa dari panel atau kabel fleksibelnya. Hasil cek ke monitor eksternal tadi akan menentukan; sampaikan hasilnya ke admin untuk estimasi yang tepat."},
+    {label:"Blank / hitam tapi mesin menyala",jawab:"Mesin menyala tapi layar blank bisa dari RAM, fleksibel, atau panel. Coba dengarkan bunyi kipas dan lihat lampu indikatornya, lalu ceritakan ke admin untuk diagnosa awal."}]},
+"laptop:baterai":{judul:"baterai laptop bermasalah",
+  sebab:["baterai sudah aus karena usia pakai","adaptor/charger tidak mengisi dengan benar","pengaturan daya atau driver baterai bermasalah"],
+  cek:["perhatikan persentase baterai turunnya secepat apa","coba pakai hanya dengan adaptor (baterai dilepas bila bisa) — apakah stabil","cek apakah bodi baterai/laptop menggembung"],
+  layanan:"SinergiIT bisa membantu cek dan ganti baterai/adaptor sesuai tipe perangkat Anda.",
+  tanya:"Baterainya menggembung/kembung tidak?",
+  opsi:[
+    {label:"Kembung / menggembung",jawab:"Baterai kembung harus segera diganti dan jangan ditekan atau ditusuk. Matikan laptop, lepas charger, dan hubungi admin untuk penggantian baterai yang sesuai tipenya."},
+    {label:"Tidak kembung, hanya cepat habis",jawab:"Cepat habis tanpa kembung umumnya baterai sudah aus. Sebutkan merek & tipe laptopnya, admin bantu cek baterai pengganti dan estimasinya."}]},
+"laptop:cas":{judul:"laptop tidak bisa dicas",
+  sebab:["adaptor/charger rusak atau kabelnya putus di dalam","port cas di laptop longgar/rusak","baterai sudah tidak mau menerima daya"],
+  cek:["coba colokan listrik lain dan pastikan adaptor tidak longgar","perhatikan lampu indikator di adaptor/laptop saat dicolok","jangan menggoyang-goyangkan colokan cas terus-menerus, bisa memperparah port-nya"],
+  layanan:"SinergiIT melayani pengecekan dan penggantian adaptor, baterai, serta perbaikan port cas laptop.",
+  tanya:"Sudah coba adaptor/charger lain yang sejenis?",
+  opsi:[
+    {label:"Sudah, tetap tidak ngecas",jawab:"Kalau adaptor lain juga tidak mengisi, kemungkinan di port cas atau jalur daya laptopnya. Perlu pengecekan langsung — sampaikan merek & tipenya ke admin untuk dijadwalkan."},
+    {label:"Belum coba",jawab:"Tidak apa-apa, jangan asal pinjam adaptor yang tegangannya beda. Ceritakan merek & tipe laptopnya ke admin, nanti dibantu cek adaptor yang sesuai sekalian estimasinya."}]},
+"laptop:software":{judul:"masalah software / Windows error",
+  sebab:["sistem operasi rusak atau update gagal","terinfeksi virus/malware","driver tidak cocok setelah update"],
+  cek:["catat pesan error atau kode blue screen yang muncul (foto layarnya)","ingat apakah error muncul setelah install/update tertentu","cadangkan data penting bila perangkat masih bisa dibuka"],
+  layanan:"SinergiIT melayani install ulang sistem, pemasangan aplikasi kerja/sekolah, dan penanganan virus/error. Data penting sebaiknya dicadangkan dulu — sampaikan ke admin bila perlu dibantu backup.",
+  tanya:"Errornya muncul terus atau hanya kadang-kadang?",
+  opsi:[
+    {label:"Terus-menerus / tidak bisa masuk Windows",jawab:"Kalau tidak bisa masuk Windows, kemungkinan perlu perbaikan sistem atau install ulang. Jangan format sendiri bila ada data penting — admin bisa bantu amankan datanya dulu."},
+    {label:"Kadang-kadang saja",jawab:"Error yang kadang muncul perlu dicatat polanya: saat membuka aplikasi apa, setelah berapa lama. Catatan itu sampaikan ke admin, membantu diagnosa tanpa langsung install ulang."}]},
+"laptop:keyboard":{judul:"keyboard/touchpad laptop bermasalah",
+  sebab:["tombol kotor/terkena cairan","kabel fleksibel keyboard longgar","driver touchpad bermasalah"],
+  cek:["coba keyboard eksternal USB — kalau normal, masalahnya di keyboard bawaan","perhatikan tombol mana saja yang error","bila habis terkena cairan, segera matikan dan jangan dicas"],
+  layanan:"SinergiIT melayani perbaikan/penggantian keyboard dan touchpad sesuai tipe laptopnya.",
+  tanya:"Semua tombol error atau hanya beberapa?",
+  opsi:[
+    {label:"Hanya beberapa tombol",jawab:"Beberapa tombol saja yang error biasanya keyboard-nya perlu diganti satu set sesuai tipe laptop. Sebutkan merek & tipenya agar admin cek stok dan estimasinya."},
+    {label:"Semua tidak berfungsi",jawab:"Semua tombol mati bisa dari fleksibel atau driver. Hasil cek keyboard eksternal tadi sampaikan ke admin untuk menentukan langkah perbaikannya."}]},
+"laptop:wifi":{judul:"laptop tidak bisa WiFi/internet",
+  sebab:["driver WiFi bermasalah setelah update","modul WiFi laptop melemah/rusak","pengaturan jaringan di laptop berubah"],
+  cek:["coba sambungkan HP ke WiFi yang sama — apakah internetnya normal","restart laptop dan router/modem","perhatikan apakah nama WiFi-nya muncul di daftar"],
+  layanan:"SinergiIT bisa membantu pengecekan software jaringan sampai penggantian modul WiFi bila memang rusak.",
+  tanya:"Nama WiFi-nya muncul di laptop atau hilang sama sekali?",
+  opsi:[
+    {label:"Hilang sama sekali",jawab:"WiFi hilang sama sekali mengarah ke driver atau modul WiFi-nya. Sampaikan merek & tipe laptopnya ke admin untuk diagnosa awal."},
+    {label:"Muncul tapi tidak bisa connect",jawab:"Muncul tapi gagal connect sering dari pengaturan/driver. Ceritakan pesan error yang muncul ke admin agar dibantu langkah perbaikannya."}]},
+"laptop:upgrade":{judul:"upgrade SSD/RAM laptop/komputer",intro:"Manfaat upgrade ini:",
+  sebab:["SSD membuat booting dan buka aplikasi jauh lebih cepat dibanding HDD","RAM lebih besar membuat multitasking tidak tersendat"],
+  cek:["sebutkan merek & tipe perangkat agar dicek slot dan jenis SSD/RAM yang cocok","ceritakan pemakaian utamanya: kerja, sekolah, desain, atau gaming"],
+  layanan:"Upgrade SSD dan RAM adalah layanan SinergiIT untuk membuat perangkat lama terasa seperti baru, sekalian pemasangannya. Kami bantu pilihkan kapasitas sesuai kebutuhan dan anggaran.",
+  tanya:"Perangkatnya dipakai terutama untuk apa?",
+  opsi:[
+    {label:"Kerja / sekolah",jawab:"Untuk kerja/sekolah, SSD adalah upgrade yang paling terasa, RAM menyusul bila sering membuka banyak aplikasi. Sebutkan merek & tipenya, admin hitungkan pilihan dan estimasinya."},
+    {label:"Desain / editing / gaming",jawab:"Untuk desain/editing/gaming biasanya SSD + RAM sama-sama penting. Ceritakan aplikasi/game yang dipakai dan anggaran Anda, admin bantu rekomendasikan yang pas."}]},
+"printer:paperjam":{judul:"printer kertas macet (paper jam)",
+  sebab:["kertas tidak rata/lembap atau terlalu tebal","roller penarik kertas sudah aus/kotor","ada benda kecil atau sisa kertas tersangkut di jalur kertas"],
+  cek:["matikan printer dulu sebelum menarik kertas","tarik kertas perlahan searah jalur keluarnya, jangan dipaksa berlawanan arah","cek tidak ada sisa potongan kertas tertinggal di dalam"],
+  layanan:"SinergiIT melayani servis printer inkjet & laser, termasuk paper jam, roller, dan mekanik bermasalah.",
+  tanya:"Kertasnya masih tersangkut di dalam?",
+  opsi:[
+    {label:"Masih tersangkut",jawab:"Kalau kertas masih tersangkut dan sulit ditarik, jangan dipaksa — roller/mekaniknya bisa rusak. Matikan printer dan hubungi admin untuk dibantu penanganannya."},
+    {label:"Sudah keluar, tapi sering macet lagi",jawab:"Sering macet berulang biasanya roller penariknya sudah aus atau kotor. Itu termasuk servis mekanik printer yang kami layani — sebutkan merek & tipe printernya untuk estimasi."}]},
+"printer:hasilcetak":{judul:"hasil cetak printer bermasalah (bergaris/pudar/tinta tidak keluar)",
+  sebab:["head/nozzle tinta tersumbat karena jarang dipakai","tinta habis atau selang tinta masuk angin","cartridge/head sudah aus"],
+  cek:["cek level tinta di semua tabung/cartridge","jalankan fitur cleaning/head cleaning dari driver printer (maksimal 2–3 kali)","cetak halaman tes dan foto hasilnya untuk admin"],
+  layanan:"SinergiIT melayani perbaikan printer inkjet & laser serta perawatan dan pembersihan berkala, termasuk konsultasi penggantian sparepart.",
+  tanya:"Sudah coba cleaning dari driver printer?",
+  opsi:[
+    {label:"Sudah, hasil tetap bergaris",jawab:"Kalau cleaning berkali-kali tetap bergaris, head-nya mungkin tersumbat berat atau aus dan perlu penanganan teknisi. Kirim foto hasil cetaknya beserta merek & tipe printer ke admin."},
+    {label:"Belum coba cleaning",jawab:"Silakan coba cleaning dulu dari menu maintenance driver printer, lalu cetak halaman tes. Kalau hasilnya belum membaik, foto hasilnya dan kirim ke admin untuk diagnosa lanjutan."}]},
+"printer:offline":{judul:"printer offline / tidak terdeteksi / error",
+  sebab:["kabel USB/WiFi printer terputus atau berubah jaringan","driver printer bermasalah setelah update","ada error mekanik yang ditandai lampu berkedip"],
+  cek:["pastikan printer menyala dan kabel/jaringannya terhubung","restart printer dan komputer","catat pola lampu yang berkedip atau pesan error di layar"],
+  layanan:"SinergiIT melayani servis printer inkjet & laser, dari masalah koneksi/driver sampai error mekanik dan penggantian sparepart.",
+  tanya:"Ada lampu yang berkedip atau pesan error tertentu?",
+  opsi:[
+    {label:"Ada lampu berkedip / pesan error",jawab:"Pola lampu berkedip itu kode error dari printer. Foto/video lampunya dan sebutkan merek & tipenya ke admin agar diterjemahkan penyebabnya."},
+    {label:"Tidak ada error, hanya offline",jawab:"Offline tanpa error biasanya soal koneksi/driver. Ceritakan printernya tersambung via kabel USB atau WiFi ke admin untuk dipandu langkahnya."}]},
+"hp:layar":{judul:"layar HP retak/bermasalah",
+  sebab:["LCD/touchscreen rusak karena jatuh atau tertekan","konektor layar longgar setelah benturan"],
+  cek:["perhatikan apakah sentuhnya masih berfungsi di semua area","foto kondisi layarnya untuk dikirim ke admin","bila ada serpihan kaca, beri pelindung layar sementara agar aman dipegang"],
+  layanan:"SinergiIT melayani ganti LCD/layar retak dan touchscreen error. Harga tergantung merek & tipe HP serta jenis layarnya.",
+  tanya:"Sentuhnya masih berfungsi normal?",
+  opsi:[
+    {label:"Sentuh masih normal, hanya retak",jawab:"Sentuh normal tapi retak berarti ganti satu set LCD+touchscreen sesuai tipe HP-nya. Sebutkan merek & tipe HP Anda agar admin cek stok layar dan estimasinya."},
+    {label:"Sentuh error / layar blank",jawab:"Sentuh error atau blank perlu dicek apakah murni layarnya atau ada kerusakan lain. Ceritakan kronologinya (jatuh/kena air) ke admin untuk diagnosa awal."}]},
+"hp:baterai":{judul:"baterai HP bermasalah",
+  sebab:["baterai sudah aus karena usia dan siklus cas","aplikasi latar menguras daya","baterai kembung karena kerusakan sel"],
+  cek:["perhatikan apakah bodi belakang HP menggembung atau layar terangkat","cek aplikasi apa yang paling boros di pengaturan baterai","hindari cas sambil dipakai main game berat"],
+  layanan:"SinergiIT melayani ganti baterai HP yang ngedrop atau kembung, sesuai merek & tipenya.",
+  tanya:"Baterainya kembung sampai bodi menggembung?",
+  opsi:[
+    {label:"Iya, kembung",jawab:"Baterai kembung berbahaya bila ditekan/ditusuk. Berhenti mengecas dan memakai HP itu, jauhkan dari panas, lalu hubungi admin untuk penggantian baterai secepatnya."},
+    {label:"Tidak kembung, hanya cepat habis",jawab:"Cepat habis tanpa kembung umumnya baterai aus. Sebutkan merek & tipe HP-nya, admin bantu cek baterai pengganti dan estimasinya."}]},
+"hp:cas":{judul:"HP tidak bisa dicas",
+  sebab:["kabel/charger rusak","konektor cas kotor, longgar, atau rusak","baterai atau IC pengisian bermasalah"],
+  cek:["coba kabel dan kepala charger lain yang normal","bersihkan lubang cas perlahan dari debu (HP dimatikan, jangan pakai benda logam basah)","perhatikan apakah colokan terasa longgar"],
+  layanan:"SinergiIT melayani perbaikan konektor cas dan masalah pengisian daya HP.",
+  tanya:"Sudah coba kabel/charger lain?",
+  opsi:[
+    {label:"Sudah, tetap tidak ngecas",jawab:"Kalau charger lain juga tidak masuk, kemungkinan konektor cas atau jalur pengisiannya. Perlu pengecekan teknisi — sebutkan merek & tipe HP-nya ke admin."},
+    {label:"Belum coba",jawab:"Coba dulu kabel/charger lain yang dipastikan normal. Kalau tetap tidak mengecas, ceritakan hasilnya ke admin untuk diagnosa lanjutan."}]},
+"hp:mati":{judul:"HP mati total",
+  sebab:["baterai habis total atau rusak","kerusakan di mesin/IC daya","habis jatuh atau terkena cairan"],
+  cek:["cas dengan charger normal minimal 30 menit, perhatikan indikatornya","tekan tombol power lebih lama (10–15 detik)","ingat apakah sebelumnya jatuh/kena air"],
+  layanan:"SinergiIT melayani perbaikan HP mati total dan masalah software. Penyebab pastinya perlu pengecekan langsung.",
+  tanya:"Saat dicas ada tanda kehidupan (lampu/getar/logo)?",
+  opsi:[
+    {label:"Tidak ada tanda sama sekali",jawab:"Tidak ada tanda sama sekali mengarah ke baterai atau mesinnya. Jangan dibongkar sendiri — sampaikan merek, tipe, dan kronologinya ke admin untuk pengecekan."},
+    {label:"Ada logo/getar tapi tidak menyala penuh",jawab:"Ada tanda kehidupan tapi gagal menyala bisa dari baterai lemah atau software. Itu kabar baik, peluang hidupnya lebih besar — ceritakan detailnya ke admin."}]},
+"hp:bootloop":{judul:"HP bootloop / stuck di logo",
+  sebab:["sistem rusak setelah update atau install aplikasi","memori internal penuh","kerusakan komponen penyimpanan"],
+  cek:["cas sampai baterai cukup, jangan biarkan mati di tengah proses","ingat apakah mulai setelah update/install aplikasi tertentu","jangan asal factory reset bila ada data penting yang belum dicadangkan"],
+  layanan:"SinergiIT melayani penanganan HP bootloop dan masalah software, dengan perhatian pada data Anda.",
+  tanya:"Bootloop-nya mulai setelah update/install aplikasi?",
+  opsi:[
+    {label:"Iya, setelah update/install",jawab:"Bootloop setelah update biasanya bisa ditangani dari sisi software. Sampaikan merek & tipe HP serta update terakhirnya ke admin, dan sebutkan bila ada data penting di dalamnya."},
+    {label:"Tiba-tiba saja",jawab:"Bootloop tiba-tiba perlu pengecekan lebih dalam, bisa software bisa komponen. Ceritakan kronologinya ke admin untuk diagnosa awal."}]},
+"hp:lemot":{judul:"HP lemot / cepat panas / penyimpanan penuh",
+  sebab:["penyimpanan internal hampir penuh","terlalu banyak aplikasi berjalan di latar","baterai/sistem sudah menua"],
+  cek:["cek sisa penyimpanan, pindahkan foto/video besar","restart HP dan perbarui aplikasi seperlunya","perhatikan aplikasi apa yang membuat HP panas"],
+  layanan:"SinergiIT bisa membantu pengecekan software HP, termasuk penanganan lemot dan masalah sistem lainnya.",
+  tanya:"Penyimpanannya hampir penuh?",
+  opsi:[
+    {label:"Iya, hampir penuh",jawab:"Penyimpanan penuh adalah penyebab lemot paling umum di HP. Kosongkan ruang yang lega dulu; kalau tetap lemot setelah itu, admin bisa bantu cek sisi software-nya."},
+    {label:"Tidak penuh, tetap lemot/panas",jawab:"Kalau ruang lega tapi tetap lemot/panas, perlu dicek aplikasi latar dan kesehatan baterainya. Sebutkan merek & tipe HP-nya ke admin untuk diagnosa awal."}]},
+"hp:wifi":{judul:"HP tidak bisa WiFi / tidak ada sinyal",
+  sebab:["pengaturan jaringan HP berubah","kartu SIM bermasalah atau sinyal operator lemah di lokasi","modul jaringan HP melemah"],
+  cek:["aktifkan mode pesawat 10 detik lalu matikan lagi","coba SIM di HP lain / WiFi lain untuk membedakan sumber masalahnya","restart HP"],
+  layanan:"SinergiIT bisa membantu pengecekan software dan jaringan HP, termasuk masalah sinyal yang bukan dari operator.",
+  tanya:"Yang bermasalah WiFi-nya atau sinyal selulernya?",
+  opsi:[
+    {label:"WiFi tidak bisa connect",jawab:"WiFi gagal connect sering dari pengaturan/driver jaringan. Ceritakan merek & tipe HP serta pesan errornya ke admin untuk dipandu."},
+    {label:"Sinyal seluler hilang",jawab:"Sinyal hilang bisa dari SIM/operator atau modul jaringan HP. Hasil coba SIM di HP lain tadi sampaikan ke admin agar jelas sumbernya."}]},
+"cctv:pantau":{judul:"CCTV tidak bisa dipantau dari HP",
+  sebab:["internet di lokasi CCTV terputus atau router berubah","pengaturan jaringan DVR/NVR berubah","aplikasi di HP perlu login/atur ulang"],
+  cek:["pastikan internet di lokasi CCTV menyala (coba WiFi-nya dari HP)","cek apakah gambar tampil normal di monitor/TV CCTV","restart router dan DVR/NVR sekali"],
+  layanan:"Paket CCTV SinergiIT dapat diatur agar bisa dipantau dari HP, dan kami melayani perawatan serta perbaikan CCTV lama termasuk setting pantau ulang.",
+  tanya:"Di monitor/TV, gambar CCTV-nya tampil normal?",
+  opsi:[
+    {label:"Tampil normal di monitor",jawab:"Kalau di monitor normal tapi di HP tidak bisa, masalahnya di jaringan/setting online-nya. Itu bisa diatur ulang — ceritakan merek DVR/NVR dan aplikasinya ke admin."},
+    {label:"Di monitor juga tidak tampil",jawab:"Kalau di monitor juga tidak tampil, masalahnya lebih dalam dari sekadar aplikasi. Cek listrik DVR/NVR-nya, lalu sampaikan kondisinya ke admin untuk penjadwalan pengecekan."}]},
+"cctv:gambar":{judul:"gambar CCTV gelap/buram/kamera mati",
+  sebab:["lensa kotor atau infrared malam melemah","kabel/adaptor kamera bermasalah","kamera rusak karena usia/cuaca"],
+  cek:["bersihkan lensa kamera perlahan dengan kain lembut","perhatikan apakah gelapnya hanya malam hari atau sepanjang hari","catat kamera titik mana saja yang bermasalah"],
+  layanan:"SinergiIT melayani perawatan dan perbaikan CCTV lama, termasuk penggantian kamera/adaptor yang rusak.",
+  tanya:"Yang bermasalah satu kamera atau semua?",
+  opsi:[
+    {label:"Hanya satu kamera",jawab:"Satu kamera saja biasanya masalah di kamera/adaptor/kabel titik itu. Sebutkan posisi kameranya ke admin agar disiapkan penanganan yang tepat."},
+    {label:"Semua kamera",jawab:"Semua kamera bermasalah mengarah ke DVR/NVR atau sumber dayanya. Cek listrik dan lampu indikator DVR/NVR, lalu sampaikan ke admin."}]},
+"cctv:rekaman":{judul:"CCTV tidak merekam / rekaman hilang",
+  sebab:["harddisk DVR/NVR rusak atau penuh tidak tertimpa","pengaturan rekaman berubah (jadwal/mode)","DVR/NVR sering mati karena listrik"],
+  cek:["cek status harddisk di menu DVR/NVR bila bisa membuka menunya","perhatikan tanggal/jam di rekaman, apakah sesuai","catat sejak kapan rekaman tidak ada"],
+  layanan:"SinergiIT melayani perawatan CCTV termasuk pengecekan harddisk dan pengaturan rekaman DVR/NVR.",
+  tanya:"Gambar live-nya tampil, hanya rekamannya yang tidak ada?",
+  opsi:[
+    {label:"Iya, live tampil, rekaman tidak ada",jawab:"Live tampil tapi tidak merekam biasanya harddisk atau pengaturan rekamannya. Sampaikan merek DVR/NVR-nya ke admin untuk dicekkan."},
+    {label:"Live juga bermasalah",jawab:"Kalau live juga bermasalah, pengecekannya menyeluruh dari kamera sampai DVR/NVR. Ceritakan kondisinya ke admin untuk dijadwalkan."}]},
+"cctv:pasang":{judul:"pasang CCTV baru",intro:"Untuk menyusun paket CCTV yang tepat, yang perlu diketahui:",
+  sebab:["jumlah titik kamera menentukan paket dan biayanya","kebutuhan pantau dari HP perlu internet di lokasi"],
+  cek:["tentukan area yang mau diawasi: pintu masuk, kasir, gudang, halaman","perkirakan jumlah titik kameranya"],
+  layanan:"SinergiIT menjual paket CCTV berbagai pilihan, pemasangan rapi oleh teknisi, dan setting pantau dari HP untuk rumah, toko, dan kantor.",
+  tanya:"CCTV-nya untuk di mana?",
+  opsi:[
+    {label:"Rumah",jawab:"Untuk rumah, titik penting biasanya pintu masuk dan halaman. Ceritakan perkiraan jumlah titik dan ada tidaknya internet di rumah ke admin, nanti disusunkan paketnya."},
+    {label:"Toko / kantor",jawab:"Untuk toko/kantor, titik kasir, pintu, dan gudang biasanya prioritas. Ceritakan luas area dan perkiraan titiknya ke admin untuk rekomendasi paket dan estimasi."}]}
+};
+
+/* pemetaan gejala umum ke perangkat yang relevan bila perangkat belum disebut */
+var SYMPTOM_DEVICES = {
+  lemot:["laptop","hp"], mati:["laptop","hp"], layar:["laptop","hp"], baterai:["laptop","hp"],
+  cas:["hp","laptop"], panas:["laptop","hp"], software:["laptop","hp"], wifi:["laptop","hp"],
+  keyboard:["laptop"], upgrade:["laptop"], bootloop:["hp"],
+  paperjam:["printer"], hasilcetak:["printer"], offline:["printer"],
+  pantau:["cctv"], rekaman:["cctv"], gambar:["cctv"]
+};
+var DEVICE_LABEL = {laptop:"Laptop/Komputer", hp:"HP", printer:"Printer", cctv:"CCTV"};
+
+function createChatContext(){
+  return {device:null, topic:null, complaint:"", unit:"", detail:"",
+          pendingSymptom:null, pendingOptions:null, pendingQuestion:""};
+}
+function buildWa(ctx, fallbackText){
+  var lines = ["Halo SinergiIT, saya mau konsultasi."];
+  if(ctx && ctx.complaint) lines.push("Keluhan/kebutuhan: " + ctx.complaint);
+  if(ctx && ctx.unit) lines.push("Perangkat: " + ctx.unit);
+  if(ctx && ctx.detail) lines.push("Keterangan tambahan: " + ctx.detail);
+  if(!ctx || !ctx.complaint) lines = ["Halo SinergiIT, " + (fallbackText || "saya mau bertanya.")];
+  lines.push("Mohon dibantu diagnosa awal dan info estimasinya. Terima kasih.");
+  return lines.join("\n");
+}
+var CHIPS_HOME = ["Laptop saya lemot","Printer kertas macet","HP tidak bisa dicas","CCTV tidak bisa dipantau dari HP","Mau beli laptop","Jam buka & lokasi"];
+var CHIPS_AFTER = ["Keluhan lain","Harga servis berapa?","Cara order bagaimana?"];
+
+function complaintAnswer(ctx, device, symptom, priceAsked){
+  var key = device + ":" + symptom;
+  var kb = KB[key];
+  if(!kb){
+    /* kombinasi di luar basis: arahkan dengan konteks yang sudah diketahui */
+    ctx.pendingOptions = null;
+    return {text:"Baik, keluhan **" + DEVICE_LABEL[device].toLowerCase() + "** Anda saya catat. Untuk diagnosa awal yang tepat, admin perlu tahu merek & tipe perangkat serta gejalanya lebih detail.\n\nSebutkan merek & tipenya di sini, atau langsung lanjut ke WhatsApp — keluhan Anda sudah saya siapkan di pesannya.",
+      wa:buildWa(ctx), chips:CHIPS_AFTER};
+  }
+  ctx.topic = key;
+  ctx.pendingOptions = kb.opsi;
+  ctx.pendingQuestion = kb.tanya;
+  var lines = [];
+  lines.push(kb.intro ? ("Baik, soal **" + kb.judul + "**. " + kb.intro) : ("Baik, saya bantu analisa awal ya. Keluhan **" + kb.judul + "** umumnya disebabkan oleh:"));
+  kb.sebab.forEach(function(s){ lines.push("• " + s); });
+  lines.push("");
+  lines.push("Yang aman dicoba dulu:");
+  kb.cek.forEach(function(s,i){ lines.push((i+1) + ". " + s); });
+  lines.push("");
+  lines.push(kb.layanan);
+  if(priceAsked){
+    lines.push("");
+    lines.push("Soal biaya: tergantung tipe perangkat dan sparepart yang dibutuhkan, jadi estimasinya disampaikan admin setelah tahu gejalanya — tanyakan langsung lewat tombol WhatsApp di bawah.");
+  }
+  lines.push("");
+  lines.push(kb.tanya + " Pilih jawaban di bawah, atau ketik merek & tipe perangkat Anda.");
+  return {text:lines.join("\n"), wa:buildWa(ctx),
+    chips:kb.opsi.map(function(o){return o.label;}).concat(["Keluhan lain"])};
+}
+
+function infoAnswer(kind, ctx, openNow, raw){
+  switch(kind){
+    case "salam":
+      return {text:"Halo, senang bisa membantu! Ceritakan saja keluhan perangkat Anda — misalnya “laptop lemot”, “printer macet”, “HP tidak bisa dicas”, atau “CCTV tidak bisa dipantau dari HP” — nanti saya bantu analisa awalnya.\n\nAtau tanya soal layanan, harga, dan cara order juga boleh.",
+        wa:null, chips:CHIPS_HOME};
+    case "layanan":
+      return {text:"Layanan SinergiIT:\n• **Jual beli komputer & laptop** — termasuk tukar tambah perangkat lama\n• **Servis laptop & komputer** — upgrade SSD/RAM, ganti layar/baterai/keyboard, install ulang, perbaikan hardware\n• **Servis printer** inkjet & laser — paper jam, roller, mekanik, perawatan\n• **Servis HP** — ganti LCD, baterai, konektor cas, mati total, bootloop, software\n• **CCTV** — jual paket, pemasangan, setting pantau dari HP, perawatan\n\nKeluhan atau kebutuhan Anda yang mana?",
+        wa:null, chips:CHIPS_HOME};
+    case "harga":
+      return {text:"Biaya servis tergantung jenis kerusakan dan sparepart yang dibutuhkan, jadi estimasinya disampaikan setelah gejalanya diketahui. Untuk jual beli, harga mengikuti stok dan spesifikasi unit.\n\nCeritakan keluhannya di sini (misalnya “layar HP retak”), nanti saya bantu analisa awal — atau langsung tanyakan estimasinya ke admin.",
+        wa:buildWa(ctx,"saya mau tanya estimasi harga/biaya. Perangkat dan keluhan saya: "), chips:CHIPS_HOME};
+    case "jam":
+      return {text:"Jam operasional SinergiIT pukul **08.00–17.00 WIB**." +
+        (openNow ? " Saat ini kami sedang buka, silakan chat admin untuk respon langsung." :
+                   " Saat ini di luar jam operasional — Anda tetap bisa mengirim pesan, dan akan dibalas pada jam operasional berikutnya.") +
+        "\n\nKami melayani secara online tanpa toko fisik — konsultasi dan order cukup lewat WhatsApp " + WA_NUMBER + ".",
+        wa:"Halo SinergiIT, saya mau bertanya.", chips:CHIPS_HOME};
+    case "lokasi":
+      return {text:"SinergiIT melayani **secara online**, jadi Anda tidak perlu datang ke toko. Konsultasi dan estimasi lewat WhatsApp, lalu cara penyerahan unit atau kunjungan teknisi kita sepakati bersama di chat sesuai lokasi Anda.\n\nJam operasional 08.00–17.00 WIB, WhatsApp " + WA_NUMBER + ".",
+        wa:"Halo SinergiIT, saya mau konsultasi dan tanya cara penyerahan unit/kunjungan teknisi. Lokasi saya di: ", chips:CHIPS_HOME};
+    case "caraorder":
+      return {text:"Cara order di SinergiIT, semua dari HP Anda:\n1. **Chat WhatsApp** — ceritakan kebutuhan/keluhan, boleh kirim foto unit atau layar error-nya\n2. **Konsultasi & estimasi** — kami bantu diagnosa awal dan sampaikan estimasi biayanya\n3. **Jadwalkan pengerjaan** — sepakati waktu dan cara penyerahan unit/kunjungan teknisi\n4. **Selesai & siap dipakai** — pembayaran dibahas lewat chat\n\nMau mulai dari keluhan apa?",
+        wa:buildWa(ctx,"saya mau order/konsultasi. Kebutuhan saya: "), chips:CHIPS_HOME};
+    case "garansi":
+      return {text:"Ketentuan garansi menyesuaikan jenis pengerjaan dan sparepart yang digunakan. Tanyakan ke admin saat meminta estimasi agar jelas sejak awal.",
+        wa:"Halo SinergiIT, saya mau tanya ketentuan garansi servis.", chips:CHIPS_AFTER};
+    case "bayar":
+      return {text:"Cara pembayaran dibahas lewat chat bersama admin, mengikuti estimasi yang disampaikan untuk pengerjaan Anda.",
+        wa:"Halo SinergiIT, saya mau tanya cara pembayaran.", chips:CHIPS_AFTER};
+    case "lama":
+      return {text:"Lama pengerjaan tergantung jenis kerusakan dan ketersediaan sparepart. Setelah diagnosa awal, admin bisa menyampaikan perkiraan waktunya — ceritakan keluhannya di sini atau langsung ke admin.",
+        wa:buildWa(ctx,"saya mau tanya perkiraan lama pengerjaan. Keluhan perangkat saya: "), chips:CHIPS_HOME};
+    case "kontak":
+      return {text:"Anda bisa langsung terhubung dengan admin kami di WhatsApp **" + WA_NUMBER + "** pada jam operasional 08.00–17.00 WIB. Keluhan yang sudah Anda ceritakan di sini akan ikut terkirim bila memakai tombol di bawah.",
+        wa:buildWa(ctx,"saya mau bertanya."), chips:CHIPS_AFTER};
+    case "beli":
+      ctx.complaint = ctx.complaint || raw;
+      return {text:"Kami melayani **jual beli komputer & laptop** dan membantu pilihkan spesifikasi sesuai kebutuhan dan anggaran. Stok dan harga berubah mengikuti ketersediaan unit.\n\nPerangkatnya mau dipakai untuk apa — kerja, sekolah, desain, atau gaming? Dan perkiraan anggarannya berapa? Ceritakan di sini atau langsung ke admin untuk cek stok terbaru.",
+        wa:"Halo SinergiIT, saya mau tanya stok dan harga laptop/komputer. Kebutuhan dan anggaran saya: ",
+        chips:["Untuk kerja / sekolah","Untuk desain / gaming","Jual / tukar tambah laptop lama","Keluhan lain"]};
+    case "jual":
+      ctx.complaint = ctx.complaint || raw;
+      return {text:"Bisa, kami melayani **jual dan tukar tambah** laptop/komputer lama. Kirim foto, merek, tipe, dan kondisi perangkat Anda lewat WhatsApp, kami bantu nilai dan tawarkan harga atau opsi tukar tambahnya.\n\nSebutkan dulu merek & tipenya di sini juga boleh.",
+        wa:"Halo SinergiIT, saya mau jual / tukar tambah perangkat lama. Merek, tipe, dan kondisinya: ",
+        chips:["Mau beli laptop","Harga servis berapa?","Keluhan lain"]};
+    case "terimakasih":
+      return {text:"Sama-sama! Kalau nanti ada keluhan atau kebutuhan perangkat lagi, jangan ragu chat kami di " + WA_NUMBER + " (08.00–17.00 WIB).",
+        wa:null, chips:CHIPS_HOME};
+  }
+  return null;
+}
+
+function detectInfo(t, raw){
+  var words = t.trim().split(" ").length;
+  if(words <= 4 && hasAny(t,[" halo "," hai "," hello "," assalamualaikum "," permisi "," selamat pagi "," selamat siang "," selamat sore "," selamat malam "])) return "salam";
+  if(hasAny(t,[" terima kasih "," makasih "," thanks "])) return "terimakasih";
+  if(hasAny(t,[" cara order "," cara pesan "," cara servis "," bagaimana cara "," gimana cara "," prosedurnya "," alurnya "," langkahnya "])) return "caraorder";
+  if(hasAny(t,[" jam buka "," jam operasional "," buka jam "," tutup jam "," buka sampai "," hari minggu buka "," libur "])) return "jam";
+  if(hasAny(t,[" lokasi "," alamat "," di mana "," dimana "," toko fisik "," harus datang "," kunjungan teknisi "," antar jemput "])) return "lokasi";
+  if(hasAny(t,[" layanan apa "," bisa servis apa "," melayani apa "," jasa apa "," ada layanan "])) return "layanan";
+  if(hasAny(t,[" garansi "," jaminan servis "])) return "garansi";
+  if(hasAny(t,[" pembayaran "," cara bayar "," bisa transfer "," bisa cicil "," qris "," dp dulu "])) return "bayar";
+  if(hasAny(t,[" berapa lama "," lama pengerjaan "," selesai kapan "," bisa ditunggu "," hari ini selesai "])) return "lama";
+  if(hasAny(t,[" tukar tambah "," trade in "," jual laptop "," jual komputer "," jual pc "," jual perangkat "," mau jual "])) return "jual";
+  if(hasAny(t,[" mau beli "," cari laptop "," cari komputer "," beli laptop "," beli komputer "," stok laptop "," stok komputer "," ready laptop "," laptop second "," laptop bekas "," rekomendasi laptop "])) return "beli";
+  if(hasAny(t,[" admin "," hubungi "," kontak "," nomor wa "," nomor whatsapp "," telepon "] ) && !detectSymptom(t)) return "kontak";
+  if(hasAny(t,[" harga "," biaya "," tarif "," ongkos "," estimasi "," berapa "]) && !detectSymptom(t)) return "harga";
+  return null;
+}
+
+function respondChat(raw, ctx, openNow){
+  var text = String(raw||"").trim();
+  var t = normText(text);
+  if(!text) return null;
+
+  /* 1) jawaban atas pertanyaan lanjutan (chip) */
+  if(ctx.pendingOptions){
+    for(var i=0;i<ctx.pendingOptions.length;i++){
+      var opt = ctx.pendingOptions[i];
+      if(normText(opt.label).trim() === t.trim()){
+        ctx.detail = opt.label;
+        ctx.pendingOptions = null; ctx.pendingQuestion = "";
+        return {text:opt.jawab + "\n\nKalau mau dilanjutkan, tombol WhatsApp di bawah sudah berisi ringkasan keluhan Anda — tinggal kirim ke admin. Atau sebutkan merek & tipe perangkatnya di sini dulu juga boleh.",
+          wa:buildWa(ctx), chips:CHIPS_AFTER};
+      }
+    }
+  }
+  /* chip kebutuhan beli/jual */
+  if(t.trim()==="untuk kerja sekolah" || t.trim()==="untuk desain gaming"){
+    ctx.detail = text;
+    return {text:"Siap, kebutuhan **" + text.toLowerCase() + "** saya catat. Admin akan bantu pilihkan unit yang sesuai stok dan anggaran Anda — sebutkan perkiraan anggarannya di WhatsApp agar rekomendasinya tepat.",
+      wa:"Halo SinergiIT, saya mau beli laptop/komputer " + text.toLowerCase() + ". Perkiraan anggaran saya: ", chips:CHIPS_AFTER};
+  }
+  if(t.trim()==="keluhan lain"){
+    ctx.pendingOptions = null; ctx.pendingQuestion = ""; ctx.pendingSymptom = null;
+    return {text:"Silakan, ceritakan keluhan atau kebutuhan berikutnya. Contoh: “printer hasil cetak bergaris”, “layar HP retak”, “mau pasang CCTV di toko”.",
+      wa:null, chips:CHIPS_HOME};
+  }
+
+  var device = detectDevice(t);
+  var symptom = detectSymptom(t);
+  var priceAsked = hasAny(t,[" harga "," biaya "," berapa "," estimasi "," tarif "]);
+
+  /* 2) menjawab pertanyaan "perangkatnya apa?" */
+  if(ctx.pendingSymptom && device && !symptom && t.trim().split(" ").length <= 3){
+    symptom = ctx.pendingSymptom; ctx.pendingSymptom = null;
+    ctx.device = device;
+    ctx.complaint = (ctx.complaint ? ctx.complaint + " (" + DEVICE_LABEL[device] + ")" : text);
+    return complaintAnswer(ctx, device, symptom, priceAsked);
+  }
+
+  /* 3) keluhan: perangkat + gejala */
+  if(symptom){
+    var dev = device || ctx.device;
+    if(!dev){
+      var candidates = SYMPTOM_DEVICES[symptom] || ["laptop","hp","printer","cctv"];
+      if(candidates.length === 1) dev = candidates[0];
+      else{
+        ctx.pendingSymptom = symptom;
+        ctx.complaint = text;
+        return {text:"Baik, saya bantu analisa. Keluhan itu terjadi di perangkat yang mana?",
+          wa:null, chips:candidates.map(function(d){return DEVICE_LABEL[d];})};
+      }
+    }
+    /* gejala printer/cctv memaksa perangkatnya */
+    if(symptom==="paperjam") dev = "printer";
+    if(symptom==="hasilcetak" && dev!=="laptop" && dev!=="hp") dev = "printer";
+    if(symptom==="pantau"||symptom==="rekaman"||symptom==="gambar") dev = "cctv";
+    if(symptom==="bootloop") dev = "hp";
+    if(symptom==="keyboard"||symptom==="upgrade") dev = "laptop";
+    if(dev==="printer" && symptom==="offline") { /* tetap printer */ }
+    if(dev==="cctv" && symptom==="offline") symptom = "pantau";
+    if(dev==="hp" && symptom==="software") symptom = "bootloop";
+    if(dev==="hp" && symptom==="panas") symptom = "lemot";
+    if(dev==="laptop" && symptom==="bootloop") symptom = "software";
+    if(dev==="cctv" && symptom==="mati") symptom = "gambar";
+    if(dev==="printer" && (symptom==="mati"||symptom==="lemot"||symptom==="software")) symptom = "offline";
+    if(symptom==="hasilcetak" && (dev==="laptop"||dev==="hp")) symptom = "layar";
+    if(symptom==="offline" && (dev==="laptop"||dev==="hp")) symptom = "wifi";
+    ctx.device = dev;
+    ctx.complaint = text;
+    ctx.detail = ""; ctx.unit = hasAny(t, BRAND_WORDS) ? text : ctx.unit;
+    return complaintAnswer(ctx, dev, symptom, priceAsked);
+  }
+
+  /* 4) pasang CCTV / paket CCTV */
+  if(device==="cctv" && hasAny(t,[" pasang "," paket "," beli "," harga "," titik "," kamera "])){
+    ctx.device = "cctv"; ctx.complaint = text;
+    return complaintAnswer(ctx, "cctv", "pasang", priceAsked);
+  }
+  /* 5a) merek/tipe sebagai keterangan keluhan yang sedang dibahas */
+  if(ctx.topic && hasAny(t, BRAND_WORDS) && !symptom){
+    ctx.unit = text;
+    var lanjut0 = ctx.pendingQuestion
+      ? "\n\n" + ctx.pendingQuestion + " Pilih jawaban di bawah, atau langsung lanjut ke admin."
+      : "\n\nRingkasan keluhan Anda sudah lengkap. Tombol WhatsApp di bawah tinggal dikirim ke admin untuk diagnosa awal dan estimasinya.";
+    return {text:"Terima kasih, perangkatnya saya catat: **" + text + "**." + lanjut0,
+      wa:buildWa(ctx),
+      chips:ctx.pendingOptions ? ctx.pendingOptions.map(function(o){return o.label;}).concat(["Keluhan lain"]) : CHIPS_AFTER};
+  }
+  /* 5) menyebut perangkat saja */
+  if(device && t.trim().split(" ").length <= 5 && !detectInfo(t, text)){
+    ctx.device = device;
+    var contoh = {laptop:"“laptop lemot”, “layar laptop bergaris”, “laptop mati total”",
+                  hp:"“layar HP retak”, “HP tidak bisa dicas”, “baterai HP kembung”",
+                  printer:"“printer kertas macet”, “hasil cetak bergaris”, “printer offline”",
+                  cctv:"“CCTV tidak bisa dipantau dari HP”, “gambar CCTV buram”, “mau pasang CCTV”"}[device];
+    return {text:"Siap, soal **" + DEVICE_LABEL[device].toLowerCase() + "** ya. Keluhannya apa? Contohnya: " + contoh + ". Ceritakan saja dengan bahasa sehari-hari.",
+      wa:null, chips:CHIPS_HOME};
+  }
+
+  /* 6) pertanyaan info dari isi website */
+  var info = detectInfo(t, text);
+  if(info) return infoAnswer(info, ctx, openNow, text);
+
+  /* 7) merek/tipe perangkat sebagai keterangan tambahan */
+  if(ctx.topic && (hasAny(t, BRAND_WORDS) || text.length <= 40)){
+    ctx.unit = text;
+    var lanjut = ctx.pendingQuestion
+      ? "\n\n" + ctx.pendingQuestion + " Pilih jawaban di bawah, atau langsung lanjut ke admin."
+      : "\n\nRingkasan keluhan Anda sudah lengkap. Tombol WhatsApp di bawah tinggal dikirim ke admin untuk diagnosa awal dan estimasinya.";
+    return {text:"Terima kasih, perangkatnya saya catat: **" + text + "**." + lanjut,
+      wa:buildWa(ctx),
+      chips:ctx.pendingOptions ? ctx.pendingOptions.map(function(o){return o.label;}).concat(["Keluhan lain"]) : CHIPS_AFTER};
+  }
+
+  /* 8) belum dikenali: jujur + arahkan */
+  return {text:"Terima kasih, pertanyaannya saya catat. Saya bisa membantu analisa keluhan laptop/komputer, printer, HP, dan CCTV, juga info layanan, harga, jam operasional, dan cara order.\n\nCoba ceritakan dengan pola “perangkat + keluhan”, misalnya “laptop lemot sejak kemarin” — atau langsung tanyakan ke admin, pertanyaan Anda sudah saya siapkan di tombol WhatsApp di bawah.",
+    wa:"Halo SinergiIT, saya mau bertanya: " + text, chips:CHIPS_HOME};
+}
+/* === AKHIR MESIN CHAT === */
+
+/* ---------- tampilan chatbox ---------- */
 function addMsg(text, who, waText){
   var d = document.createElement("div");
   d.className = "msg " + who;
-  d.textContent = text;
+  /* dukung **tebal** dengan aman (tanpa innerHTML dari teks pengguna) */
+  String(text).split("**").forEach(function(part, i){
+    if(i % 2 === 1){
+      var s = document.createElement("strong");
+      s.textContent = part;
+      d.appendChild(s);
+    }else{
+      d.appendChild(document.createTextNode(part));
+    }
+  });
   if(waText){
     var a = document.createElement("a");
     a.className = "wa-link"; a.target = "_blank"; a.rel = "noopener";
@@ -503,22 +1021,23 @@ function addMsg(text, who, waText){
   body.scrollTop = body.scrollHeight;
   return d;
 }
-function renderChips(){
+function renderChips(list){
   chipsBox.innerHTML = "";
-  QUICK.forEach(function(q){
+  (list || CHIPS_HOME).forEach(function(q){
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = q;
     b.addEventListener("click", function(){ ask(q); });
     chipsBox.appendChild(b);
   });
 }
+var chatCtx = createChatContext();
 function openChat(){
   panel.classList.add("open");
   fab.setAttribute("aria-expanded","true");
   if(!greeted){
     greeted = true;
-    addMsg("Halo, selamat datang di SinergiIT! 👋\nSaya asisten virtual yang siap menjawab seputar jual beli & servis komputer, laptop, printer, HP, dan CCTV.\n\nSilakan ketik pertanyaan Anda, atau pilih topik di bawah ini.", "bot");
-    renderChips();
+    addMsg("Halo, selamat datang di SinergiIT! 👋\nSaya asisten otomatis SinergiIT. Ceritakan keluhan perangkat Anda — misalnya “laptop saya lemot” atau “printer kertas macet” — nanti saya bantu analisa awal dan arahkan solusinya.\n\nBisa juga tanya soal layanan, harga, jam buka, atau cara order.", "bot");
+    renderChips(CHIPS_HOME);
   }
   setTimeout(function(){ input.focus(); }, 60);
 }
@@ -531,85 +1050,6 @@ fab.addEventListener("click", function(){ panel.classList.contains("open") ? clo
 document.getElementById("chatClose").addEventListener("click", closeChat);
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && panel.classList.contains("open")) closeChat(); });
 
-var RULES = [
-  {k:["halo","hai","hello","assalamualaikum","pagi","siang","sore","malam","permisi"],
-   a:"Halo! Senang bisa membantu. Anda mau bertanya soal jual beli, servis laptop/komputer, printer, HP, atau CCTV?"},
-  {k:["harga","biaya","tarif","berapa","ongkos","mahal","murah","estimasi"],
-   a:"Biaya servis tergantung jenis kerusakan dan sparepart yang dibutuhkan, jadi kami beri estimasi setelah tahu gejalanya. Untuk jual beli, harga mengikuti stok dan spesifikasi unit.\n\nSebutkan tipe perangkat dan keluhannya di sini, atau langsung chat admin untuk menanyakan estimasinya.",
-   wa:"Halo SinergiIT, saya mau tanya estimasi harga/biaya. Perangkat dan keluhan saya: "},
-  {k:["hp","handphone","smartphone","ponsel","lcd hp","layar hp","ganti lcd","bootloop","hp mati","hp rusak","servis hp"],
-   a:"Kami melayani servis HP: ganti LCD/layar retak, baterai ngedrop atau kembung, konektor cas bermasalah, HP mati total, bootloop, dan masalah software.\n\nSebutkan merek & tipe HP serta keluhannya, tanyakan estimasi awalnya lewat WhatsApp.",
-   wa:"Halo SinergiIT, HP saya bermasalah. Merek/tipe dan keluhannya: "},
-  {k:["lemot","lambat","lelet","hang","nge-lag","lag","berat"],
-   a:"Laptop/komputer lemot biasanya karena harddisk lama, RAM kecil, atau sistem yang menumpuk. Solusi paling terasa umumnya upgrade ke SSD dan/atau tambah RAM.\n\nSebutkan merek & tipe perangkat Anda, kami bantu rekomendasikan upgrade yang pas beserta estimasinya.",
-   wa:"Halo SinergiIT, laptop/komputer saya lemot. Merek dan tipenya: "},
-  {k:["mati total","tidak menyala","gak nyala","nggak nyala","tidak hidup","no power","blank","layar hitam","black screen"],
-   a:"Perangkat mati total / layar blank perlu pengecekan langsung — bisa dari adaptor, baterai, RAM, sampai motherboard.\n\nJangan dipaksakan menyala berulang kali ya. Chat admin untuk jadwalkan pengecekan dan menanyakan estimasinya.",
-   wa:"Halo SinergiIT, perangkat saya mati total / layar blank. Merek dan tipenya: "},
-  {k:["layar","lcd","pecah","retak","bergaris","flicker","kedip"],
-   a:"Kami melayani penggantian layar laptop yang pecah, bergaris, atau berkedip. Harga tergantung ukuran dan tipe panelnya.\n\nKirim merek & tipe laptop Anda (boleh sekalian foto layarnya) ke WhatsApp untuk cek ketersediaan dan estimasi.",
-   wa:"Halo SinergiIT, layar laptop saya bermasalah. Merek dan tipenya: "},
-  {k:["baterai","batre","ngedrop","drop","cepat habis","tidak bisa cas","tidak ngecas","charger","adaptor"],
-   a:"Baterai cepat habis atau tidak bisa mengecas bisa dari baterai yang sudah aus atau adaptor bermasalah. Kami bisa bantu cek dan ganti baterai/adaptor sesuai tipe perangkat Anda.",
-   wa:"Halo SinergiIT, baterai/charger perangkat saya bermasalah. Merek dan tipenya: "},
-  {k:["keyboard","tombol","touchpad","mouse"],
-   a:"Keyboard error, tombol lepas, atau touchpad tidak berfungsi bisa kami perbaiki/ganti sesuai tipe laptopnya. Sebutkan merek & tipe laptop Anda untuk estimasi.",
-   wa:"Halo SinergiIT, keyboard/touchpad laptop saya bermasalah. Merek dan tipenya: "},
-  {k:["install","instal","windows","software","aplikasi","virus","malware","error","blue screen","bsod","restart sendiri"],
-   a:"Kami melayani install ulang sistem, pemasangan aplikasi kerja/sekolah, dan penanganan virus/error. Data penting Anda sebaiknya dicadangkan dulu — sampaikan ke admin bila perlu dibantu backup.",
-   wa:"Halo SinergiIT, saya butuh bantuan software/install ulang. Perangkat saya: "},
-  {k:["upgrade","ssd","ram","tambah memori","storage","penyimpanan","hdd","harddisk"],
-   a:"Upgrade SSD dan RAM adalah cara paling efektif membuat laptop lama terasa seperti baru. Kami bantu pilihkan kapasitas yang sesuai kebutuhan dan anggaran Anda, sekalian pemasangannya.",
-   wa:"Halo SinergiIT, saya mau upgrade SSD/RAM. Merek dan tipe perangkat saya: "},
-  {k:["printer","cetak","print","tinta","paper jam","kertas macet","hasil bergaris","epson","canon","hp deskjet","brother"],
-   a:"Kami melayani servis printer inkjet & laser: kertas macet (paper jam), hasil cetak bergaris, tinta tidak keluar, sampai error mekanik.\n\nSebutkan merek & tipe printer serta keluhannya, kami beri estimasi awal.",
-   wa:"Halo SinergiIT, printer saya bermasalah. Merek/tipe dan keluhannya: "},
-  {k:["cctv","kamera","dvr","nvr","pantau"],
-   a:"Kami menjual dan memasang paket CCTV untuk rumah, toko, dan kantor — termasuk setting agar bisa dipantau dari HP. Kami juga melayani perawatan CCTV lama.\n\nCeritakan lokasi dan perkiraan jumlah titik kamera yang dibutuhkan, kami bantu susun paketnya.",
-   wa:"Halo SinergiIT, saya mau tanya paket dan pemasangan CCTV. Lokasi dan kebutuhan saya: "},
-  {k:["jual","beli","tukar tambah","trade in","stok","ready","unit","second","bekas","baru"],
-   a:"Kami melayani jual beli komputer & laptop, termasuk tukar tambah perangkat lama. Stok dan harga berubah mengikuti ketersediaan unit.\n\nMau cari unit untuk kebutuhan apa (kerja, sekolah, desain, gaming) dan anggaran berapa? Atau mau jual unit lama? Kirim foto & spesifikasinya ke WhatsApp untuk dinilai.",
-   wa:"Halo SinergiIT, saya mau tanya jual beli / tukar tambah perangkat. Kebutuhan saya: "},
-  {k:["laptop","komputer","pc","notebook"],
-   a:"Kami melayani jual beli dan servis laptop/komputer: upgrade SSD & RAM, ganti layar/baterai/keyboard, install ulang, sampai perbaikan hardware.\n\nKeluhan atau kebutuhan Anda yang mana? Ceritakan saja, atau langsung chat admin.",
-   wa:"Halo SinergiIT, saya mau konsultasi soal laptop/komputer. Kebutuhan saya: "},
-  {k:["jam","buka","tutup","operasional","hari apa","minggu","libur"],
-   a:"Jam operasional kami pukul 08.00–17.00 WIB. Di luar jam itu Anda tetap bisa mengirim pesan, dan akan dibalas pada jam operasional berikutnya.",
-   wa:"Halo SinergiIT, saya mau bertanya."},
-  {k:["lokasi","alamat","di mana","dimana","toko","datang","kunjungan","antar","jemput","kirim","pengiriman"],
-   a:"SinergiIT melayani secara online, jadi Anda tidak perlu datang ke toko. Konsultasi dan estimasi lewat WhatsApp, lalu cara penyerahan unit atau kunjungan teknisi kita sepakati bersama di chat sesuai lokasi Anda.",
-   wa:"Halo SinergiIT, saya mau konsultasi dan tanya cara penyerahan unit/kunjungan teknisi. Lokasi saya di: "},
-  {k:["garansi","jaminan"],
-   a:"Ketentuan garansi menyesuaikan jenis pengerjaan dan sparepart yang digunakan — tanyakan ke admin saat meminta estimasi.",
-   wa:"Halo SinergiIT, saya mau tanya ketentuan garansi servis."},
-  {k:["berapa lama","lama","cepat","hari ini selesai","selesai kapan","durasi"],
-   a:"Lama pengerjaan tergantung jenis kerusakan dan ketersediaan sparepart. Tanyakan perkiraan waktunya ke admin setelah diagnosa awal.",
-   wa:"Halo SinergiIT, saya mau tanya perkiraan lama pengerjaan. Keluhan perangkat saya: "},
-  {k:["bayar","pembayaran","transfer","tunai","cash","dp","cicil","qris"],
-   a:"Cara pembayaran dibahas lewat chat bersama admin, mengikuti estimasi yang disampaikan.",
-   wa:"Halo SinergiIT, saya mau tanya cara pembayaran."},
-  {k:["terima kasih","makasih","thanks","ok","oke","siap","baik"],
-   a:"Sama-sama! Kalau nanti ada kebutuhan jual beli atau servis perangkat, jangan ragu chat kami di 0822-4240-5919 (08.00–17.00 WIB)."},
-  {k:["admin","manusia","orang","telepon","telpon","hubungi","kontak","nomor","wa"],
-   a:"Anda bisa langsung terhubung dengan admin kami di WhatsApp 0822-4240-5919 pada jam operasional 08.00–17.00 WIB.",
-   wa:"Halo SinergiIT, saya mau bertanya."}
-];
-
-function answer(q){
-  var t = " " + q.toLowerCase() + " ";
-  var best = null, bestScore = 0;
-  RULES.forEach(function(r){
-    var score = 0;
-    r.k.forEach(function(k){ if(t.indexOf(k) !== -1) score += k.length; });
-    if(score > bestScore){ bestScore = score; best = r; }
-  });
-  if(best) return best;
-  return {
-    a:"Terima kasih pertanyaannya. Untuk jawaban yang paling tepat, admin kami siap membantu langsung di WhatsApp 0822-4240-5919 (jam operasional 08.00–17.00 WIB).\n\nAnda juga bisa bertanya di sini soal: harga servis, laptop lemot/mati, servis HP, printer bermasalah, paket CCTV, jual beli perangkat, atau jam operasional.",
-    wa:"Halo SinergiIT, saya mau bertanya: " + q
-  };
-}
-
 function ask(q){
   q = (q||"").trim();
   if(!q) return;
@@ -619,8 +1059,11 @@ function ask(q){
   typing.innerHTML = "<i></i><i></i><i></i>";
   setTimeout(function(){
     typing.remove();
-    var r = answer(q);
-    addMsg(r.a, "bot", r.wa);
+    var r = respondChat(q, chatCtx, isOpen());
+    if(r){
+      addMsg(r.text, "bot", r.wa);
+      renderChips(r.chips);
+    }
   }, 650);
 }
 document.getElementById("chatForm").addEventListener("submit", function(e){
