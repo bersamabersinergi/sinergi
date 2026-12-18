@@ -504,7 +504,6 @@ footer{background:#061c3a;color:#dceaf8;padding:2.8rem 0 2rem;margin-top:4.2rem}
 @keyframes hang-swing{from{transform:rotate(-2.1deg)}to{transform:rotate(2.1deg)}}
 @media (prefers-reduced-motion:reduce){.hang-ad{animation:none}}
 .hang-ad.hidden{display:none}
-.hang-ad.ad-away{opacity:0;pointer-events:none}
 /* saat chatbox atau jendela formulir/kode tracking terbuka, iklan menyingkir */
 body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opacity:0;pointer-events:none}
 .hang-bar{position:relative;height:10px;border-radius:999px;margin:0 -6px;
@@ -535,7 +534,7 @@ body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opaci
   display:grid;place-items:center;padding:0;box-shadow:0 6px 16px rgba(10,44,87,.45)}
 .hang-close:hover{background:var(--navy2)}
 @media(max-width:640px){
-  .hang-ad{top:74px;right:12px;width:140px}
+  .hang-ad{top:74px;right:12px;width:148px}
   .hang-ropes{padding:0 20px}.hang-ropes i{height:18px}
   .hang-poster{padding:1.15rem .8rem .85rem;border-radius:14px}
   .hang-poster::before{left:15px}.hang-poster::after{right:15px}
@@ -543,11 +542,11 @@ body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opaci
   .hang-poster .hang-title{font-size:1rem;margin:.2rem 0 .4rem}
   .hang-poster ul{font-size:.74rem;font-weight:600;gap:.16rem}
   .hang-poster ul li{padding-left:1.05rem;line-height:1.42}
-  .hang-poster .hang-cta{font-size:.82rem;padding:.42rem .62rem;margin-top:.6rem;white-space:nowrap}
+  .hang-poster .hang-cta{display:flex;justify-content:center;width:100%;font-size:.76rem;padding:.42rem .4rem;margin-top:.6rem;white-space:nowrap}
   .hang-poster .hang-sub{display:none}
   .hang-close{top:22px;right:-8px;width:32px;height:32px}
 }
-@media(max-width:380px){.hang-ad{width:132px}}
+@media(max-width:380px){.hang-ad{width:140px}}
 
 /* tampilan besar kelas sinergi (dibuka dari iklan bergantung) */
 .class-modal-card{width:min(880px,100%)}
@@ -1215,7 +1214,7 @@ body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opaci
 </footer>
 
 <!-- IKLAN BERGANTUNG: layanan lain Kelas Sinergi, menggantung di pojok kanan atas -->
-<div class="hang-ad hidden" id="hangAd">
+<div class="hang-ad" id="hangAd">
   <div class="hang-bar" aria-hidden="true"></div>
   <div class="hang-ropes" aria-hidden="true"><i></i><i></i></div>
   <button type="button" class="hang-close" id="hangClose" aria-label="Tutup iklan Kelas Sinergi">✕</button>
@@ -1732,15 +1731,15 @@ document.getElementById("lembagaFormBtn").addEventListener("click", function(){
    Poster kecil menggantung di pojok kanan atas (di bawah header),
    jauh dari widget Radio GSM (kiri bawah), tombol Tanya Sinergi
    (kanan bawah), dan tombol WhatsApp di header. Poster ditekan
-   membuka tampilan besar Kelas Sinergi. Sekali ditutup, iklan tidak
-   muncul lagi selama kunjungan (tab) ini. Iklan juga menyingkir
-   sendiri saat bagian tracking/formulir/bagian kelas terlihat dan
-   saat chatbox atau jendela formulir terbuka, agar tidak menutupi. */
-var HANG_AD_KEY = "sinergi_iklan_kelas_ditutup";
+   membuka tampilan besar Kelas Sinergi. Iklan tampil setiap halaman
+   dibuka, termasuk setelah dimuat ulang: tombol tutup hanya
+   menyembunyikannya saat itu juga (di memori halaman ini saja,
+   tidak disimpan), jadi kunjungan berikutnya iklan tampil lagi.
+   Iklan hanya menyingkir sementara saat chatbox atau jendela
+   formulir terbuka, dan kembali begitu jendelanya ditutup. */
 var hangAd = document.getElementById("hangAd");
-var hangDismissed = false;
-try{ hangDismissed = sessionStorage.getItem(HANG_AD_KEY) === "1"; }catch(e){}
-if(hangAd && !hangDismissed) hangAd.classList.remove("hidden");
+if(hangAd) hangAd.classList.remove("hidden");
+try{ sessionStorage.removeItem("sinergi_iklan_kelas_ditutup"); }catch(e){}
 
 function openClassModal(){
   document.getElementById("classOverlay").classList.add("open");
@@ -1755,27 +1754,10 @@ function closeClassModal(){
 if(hangAd){
   document.getElementById("hangPoster").addEventListener("click", openClassModal);
   document.getElementById("hangClose").addEventListener("click", function(){
-    hangDismissed = true;
-    try{ sessionStorage.setItem(HANG_AD_KEY, "1"); }catch(e){}
+    /* sembunyi hanya saat ini; muat ulang / kunjungan berikutnya
+       iklan tampil lagi karena tidak ada yang disimpan */
     hangAd.classList.add("hidden");
   });
-  /* menyingkir saat tracking, formulir konsultasi, atau bagian
-     Kelas Sinergi sendiri sedang terlihat di layar */
-  if("IntersectionObserver" in window){
-    var adAwaySections = {};
-    var adObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        adAwaySections[entry.target.id] = entry.isIntersecting;
-      });
-      var away = false;
-      for(var id in adAwaySections){ if(adAwaySections[id]) away = true; }
-      hangAd.classList.toggle("ad-away", away);
-    }, {threshold:0.04});
-    ["tracking","konsultasi","kelas"].forEach(function(id){
-      var el = document.getElementById(id);
-      if(el) adObserver.observe(el);
-    });
-  }
 }
 document.getElementById("classClose").addEventListener("click", closeClassModal);
 document.getElementById("classOverlay").addEventListener("click", function(e){
