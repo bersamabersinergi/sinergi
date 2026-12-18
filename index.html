@@ -780,6 +780,19 @@ function recordToAdmin(kategori, produk, detail){
 var pendingWaAction = null;
 function openQuickForm(action){
   pendingWaAction = action;
+  /* Langsung tutup panel chat dan keyboard HP: tombol "Lanjut ke
+     WhatsApp" ditekan dari dalam chatbox, jadi pelanggan tidak perlu
+     menutup jendela chat sendiri untuk melihat formulir ini.
+     Percakapan tetap tersimpan di panel, bisa dibuka lagi lewat
+     tombol Tanya Sinergi. */
+  var panel = document.getElementById("chatPanel");
+  if(panel && panel.classList.contains("open")){
+    panel.classList.remove("open");
+    var fab = document.getElementById("chatFab");
+    fab.classList.remove("chat-open");
+    fab.setAttribute("aria-expanded","false");
+  }
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   var c = currentCustomer();
   var qn = document.getElementById("qNama"), qw = document.getElementById("qWa");
   if(c.nama && !qn.value.trim()) qn.value = c.nama;
@@ -787,10 +800,16 @@ function openQuickForm(action){
   var notice = document.getElementById("quickNotice");
   notice.className = "form-notice"; notice.textContent = "";
   document.getElementById("quickOverlay").classList.add("open");
-  setTimeout(function(){ (qn.value.trim() ? qw : qn).focus(); }, 60);
+  /* di HP jangan langsung fokus ke isian: keyboard yang baru ditutup
+     akan muncul lagi dan menutupi formulir; pelanggan mengetuk
+     kolom nama sendiri setelah formulirnya terlihat utuh */
+  if(window.innerWidth > 640){
+    setTimeout(function(){ (qn.value.trim() ? qw : qn).focus(); }, 60);
+  }
 }
 function closeQuickForm(){
   document.getElementById("quickOverlay").classList.remove("open");
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   pendingWaAction = null;
 }
 /* Buka WhatsApp di tab baru; bila popup diblokir browser (window.open
