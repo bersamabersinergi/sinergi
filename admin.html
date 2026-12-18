@@ -351,6 +351,66 @@
   .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
   .form-alert{margin-bottom:16px}
 
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+  @media(max-width:560px){
+    .head-actions{width:100%}
+    .head-actions .btn{flex:1 1 auto;padding-left:13px;padding-right:13px}
+  }
+
+  /* ---------- Impor Excel / CSV ---------- */
+  .import-sheet{max-width:680px}
+  .import-intro{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 16px}
+  .drop-zone{
+    border:1.5px dashed #b9cfe4;border-radius:14px;padding:24px 16px;background:#f7fbff;
+    text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .drop-zone:hover,.drop-zone.drag{border-color:var(--blue);background:var(--blue-soft)}
+  .drop-zone .dz-icon{
+    width:54px;height:54px;margin:0 auto 10px;border-radius:15px;background:#fff;
+    border:1px solid var(--line);color:var(--navy-3);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .drop-zone p{margin:0 0 13px;font-size:14px;color:var(--muted);line-height:1.55}
+  .drop-zone p b{color:var(--ink)}
+  .import-file-info{font-size:13px;font-weight:700;color:var(--navy-3);margin:13px 2px 0;overflow-wrap:anywhere}
+  .template-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;
+    padding-top:16px;border-top:1px solid var(--line);
+  }
+  .template-row span{font-size:13.5px;color:var(--muted);font-weight:600;flex:1;min-width:150px}
+  .template-row .btn{min-height:44px;padding:10px 15px;font-size:14px}
+  .preview-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 12px}
+  .pv-stat{background:var(--blue-soft);border-radius:12px;padding:12px;text-align:center}
+  .pv-stat .n{font-size:22px;font-weight:800;color:var(--navy);line-height:1}
+  .pv-stat .l{font-size:12px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.35}
+  .notice{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;font-weight:600;margin-bottom:11px}
+  .notice-warn{background:var(--amber-soft);color:#6d4d00;border:1px solid #ecd9a0}
+  .notice-info{background:var(--blue-soft);color:var(--navy-3);border:1px solid #c4dcf5}
+  .notice-ok{background:var(--green-soft);color:#0b5c40;border:1px solid #b7e3d0}
+  .preview-title{font-size:14px;font-weight:800;margin:15px 0 9px}
+  .preview-list{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .pv-row{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;background:#fff}
+  .pv-row + .pv-row{border-top:1px solid var(--line)}
+  .pv-main{flex:1;min-width:0}
+  .pv-name{font-size:14.5px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+  .pv-meta{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.5;overflow-wrap:anywhere}
+  .badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;flex:0 0 auto;margin-top:2px}
+  .badge-new{background:var(--green-soft);color:var(--green)}
+  .badge-update{background:var(--amber-soft);color:var(--amber)}
+  .preview-more{font-size:13px;color:var(--muted);font-weight:700;margin:10px 2px 0}
+  .progress-wrap{margin-top:18px}
+  .progress-track{height:12px;border-radius:999px;background:#e2ebf5;overflow:hidden}
+  .progress-bar{
+    height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--navy-3),var(--blue));
+    transition:width .25s;
+  }
+  .progress-text{font-size:13.5px;font-weight:700;color:var(--navy-3);margin:9px 2px 0;line-height:1.55;overflow-wrap:anywhere}
+  .import-summary{margin-top:16px}
+  .import-summary ul{margin:8px 0 0;padding-left:19px;font-weight:600}
+  .reading-box{text-align:center;padding:26px 16px;color:var(--muted);font-weight:700;font-size:14.5px}
+  .reading-box .spinner{margin:0 auto 12px;width:28px;height:28px;border-width:3.5px}
+
   /* ---------- Confirm + toast ---------- */
   .confirm-sheet{max-width:440px}
   .confirm-body{padding:24px 22px 6px;text-align:center}
@@ -453,10 +513,20 @@
         <p>Perubahan di sini langsung tersimpan ke database stok dan tampil di katalog website Sinergi.</p>
       </div>
       <div class="spacer"></div>
-      <button type="button" class="btn btn-ghost" id="refreshBtn">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        Muat Ulang
-      </button>
+      <div class="head-actions">
+        <button type="button" class="btn btn-primary" id="importBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+          Impor Excel
+        </button>
+        <button type="button" class="btn btn-ghost" id="templateBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 10 6 6 6-6"/><path d="M4 20h16"/></svg>
+          Unduh Template
+        </button>
+        <button type="button" class="btn btn-ghost" id="refreshBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Muat Ulang
+        </button>
+      </div>
     </div>
 
     <section class="stats" aria-label="Ringkasan katalog">
@@ -631,6 +701,63 @@
       <button type="submit" class="btn btn-primary btn-save" id="saveBtn">Simpan Produk</button>
     </div>
   </form>
+</div>
+
+<!-- ============ IMPOR EXCEL / CSV ============ -->
+<div class="overlay" id="importOverlay" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+  <div class="sheet import-sheet">
+    <div class="sheet-head">
+      <div style="flex:1;min-width:0">
+        <h2 id="importTitle">Impor Produk dari Excel</h2>
+        <div class="sub">File .xlsx, .xls, atau .csv — sheet pertama yang dibaca</div>
+      </div>
+      <button type="button" class="close-btn" id="importClose" aria-label="Tutup impor">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="importAlert" class="alert alert-error form-alert" role="alert"></div>
+      <p class="import-intro">Pilih file stok dari HP atau komputer. Judul kolom dikenali otomatis
+        (Tampil, Kategori, Nama Produk, Spesifikasi, Harga, Harga Coret, Stok, Status Stok, Kondisi, Link Foto, Keterangan).
+        Produk dengan nama yang sama persis akan <b>diperbarui</b>, nama baru akan <b>ditambahkan</b>.</p>
+
+      <div class="drop-zone" id="dropZone">
+        <div class="dz-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </div>
+        <p>Tarik file Excel/CSV ke sini, atau</p>
+        <button type="button" class="btn btn-primary" id="chooseFileBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+          Pilih File Excel / CSV
+        </button>
+        <input type="file" id="importFile" class="hidden"
+               accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" />
+      </div>
+      <p class="import-file-info hidden" id="importFileInfo"></p>
+
+      <div class="template-row">
+        <span>Belum punya formatnya? Berikan template ini ke pemilik stok agar isinya sama.</span>
+        <button type="button" class="btn btn-ghost" id="templateBtn2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 10 6 6 6-6"/><path d="M4 20h16"/></svg>
+          Unduh Template Excel (CSV)
+        </button>
+      </div>
+
+      <div id="importPreview"></div>
+
+      <div class="progress-wrap hidden" id="importProgress">
+        <div class="progress-track"><div class="progress-bar" id="importProgressBar"></div></div>
+        <p class="progress-text" id="importProgressText"></p>
+      </div>
+      <div id="importSummary"></div>
+    </div>
+
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-ghost" id="importCancel">Batal</button>
+      <button type="button" class="btn btn-primary btn-save" id="importRun" disabled>Impor Sekarang</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============ KONFIRMASI HAPUS ============ -->
@@ -933,10 +1060,12 @@
         '<div class="panel empty">' +
           '<div class="e-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></div>' +
           '<h3>Katalog masih kosong</h3>' +
-          '<p>Belum ada produk di database stok. Tambahkan produk pertama, lalu atur “Tampil” agar muncul di website.</p>' +
-          '<button type="button" class="btn btn-primary" id="emptyAdd">+ Tambah Produk Pertama</button>' +
+          '<p>Belum ada produk di database stok. Tambahkan produk pertama, atau impor langsung dari file Excel stok, lalu atur “Tampil” agar muncul di website.</p>' +
+          '<button type="button" class="btn btn-primary" id="emptyAdd">+ Tambah Produk Pertama</button> ' +
+          '<button type="button" class="btn btn-ghost" id="emptyImport">Impor Excel</button>' +
         '</div>';
       $("emptyAdd").addEventListener("click", function(){ openForm(null); });
+      $("emptyImport").addEventListener("click", function(){ openImport(); });
       return;
     }
     if (!list.length) {
@@ -1283,9 +1412,550 @@
     });
   });
 
+  /* ---------- Impor Excel / CSV ---------- */
+  var importItems = [];       // [{produk, existingRow, sourceRow}]
+  var importing = false;
+  var importDone = false;
+  var xlsxLoading = null;
+
+  var FIELD_LABELS = {
+    tampil: "Tampil", kategori: "Kategori", nama: "Nama Produk",
+    spesifikasi: "Spesifikasi", harga: "Harga", harga_coret: "Harga Coret",
+    stok: "Stok", status_stok: "Status Stok", kondisi: "Kondisi",
+    link_foto: "Link Foto", keterangan: "Keterangan"
+  };
+  var HEADER_ALIASES = {
+    "tampil": "tampil", "ditampilkan": "tampil", "show": "tampil",
+    "visible": "tampil", "publish": "tampil", "tampilkan": "tampil",
+    "kategori": "kategori", "category": "kategori", "kat": "kategori",
+    "nama produk": "nama", "nama": "nama", "nama barang": "nama",
+    "produk": "nama", "barang": "nama", "item": "nama",
+    "product name": "nama", "name": "nama", "product": "nama",
+    "spesifikasi": "spesifikasi", "spek": "spesifikasi", "spec": "spesifikasi",
+    "specification": "spesifikasi", "specifications": "spesifikasi",
+    "harga": "harga", "harga jual": "harga", "harga produk": "harga",
+    "harga rp": "harga", "price": "harga",
+    "harga coret": "harga_coret", "harga sebelum promo": "harga_coret",
+    "harga lama": "harga_coret", "harga awal": "harga_coret",
+    "harga normal": "harga_coret", "coret": "harga_coret",
+    "original price": "harga_coret", "strike price": "harga_coret",
+    "stok": "stok", "stock": "stok", "qty": "stok", "quantity": "stok",
+    "jumlah": "stok", "jumlah stok": "stok", "sisa stok": "stok",
+    "stok produk": "stok", "stok pcs": "stok",
+    "status stok": "status_stok", "status": "status_stok",
+    "stock status": "status_stok", "ketersediaan": "status_stok",
+    "availability": "status_stok",
+    "kondisi": "kondisi", "condition": "kondisi",
+    "link foto": "link_foto", "foto": "link_foto", "foto produk": "link_foto",
+    "link gambar": "link_foto", "gambar": "link_foto", "image": "link_foto",
+    "image url": "link_foto", "photo": "link_foto", "url foto": "link_foto",
+    "keterangan": "keterangan", "ket": "keterangan", "catatan": "keterangan",
+    "deskripsi": "keterangan", "description": "keterangan",
+    "note": "keterangan", "notes": "keterangan"
+  };
+
+  function normalizeHeader(v){
+    return String(v == null ? "" : v).toLowerCase()
+      .replace(/[_-]+/g, " ").replace(/[^a-z0-9 ]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function cellText(v){
+    return v == null ? "" : String(v).trim();
+  }
+  /* Harga: "Rp1.500.000", "1,500,000", "Rp 1.500.000,-", "1500000,00" -> 1500000 */
+  function parseMoney(v){
+    if (typeof v === "number") return isFinite(v) ? Math.round(v) : 0;
+    var s = String(v == null ? "" : v).toLowerCase()
+      .replace(/rp\.?/g, "").replace(/\s/g, "").replace(/,-$/, "")
+      .replace(/[^0-9.,]/g, "");
+    if (!s) return 0;
+    var hasDot = s.indexOf(".") !== -1, hasComma = s.indexOf(",") !== -1;
+    if (hasDot && hasComma) {
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
+      else s = s.replace(/,/g, "");
+    } else if (hasComma) {
+      if (/^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, "");
+      else s = s.replace(",", ".");
+    } else if (hasDot) {
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+      else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\.(?=.*\.)/g, "");
+    }
+    var n = parseFloat(s);
+    return isFinite(n) ? Math.round(n) : 0;
+  }
+  function parseStock(v){
+    if (typeof v === "number") return Math.max(0, Math.floor(v));
+    return Math.max(0, parseMoney(v));
+  }
+  function normalizeTampil(v){
+    var s = cellText(v).toLowerCase();
+    if (["tidak","no","n","false","0","sembunyi","sembunyikan","hide","hidden","draft","nonaktif","-"].indexOf(s) !== -1) return "Tidak";
+    return "Ya";
+  }
+  function normalizeStatus(v, stok){
+    var raw = cellText(v), s = raw.toLowerCase();
+    if (!s) return stok > 0 ? "Tersedia" : "Habis";
+    if (/habis|out of stock|sold/.test(s)) return "Habis";
+    if (/terbatas|limited|low|sedikit/.test(s)) return "Terbatas";
+    if (/pre/.test(s)) return "Pre-Order";
+    if (/tersedia|ready|available|in stock|ada/.test(s)) return "Tersedia";
+    return raw;
+  }
+  function normalizeKondisi(v){
+    return /bekas|second|used|preloved/i.test(cellText(v)) ? "Bekas" : "Baru";
+  }
+
+  function findHeaderRow(rows){
+    var best = null;
+    var limit = Math.min(rows.length, 15);
+    for (var i = 0; i < limit; i++) {
+      var row = rows[i] || [], fieldToCol = {};
+      for (var j = 0; j < row.length; j++) {
+        var field = HEADER_ALIASES[normalizeHeader(row[j])];
+        if (field && !(field in fieldToCol)) fieldToCol[field] = j;
+      }
+      var score = Object.keys(fieldToCol).length;
+      if (fieldToCol.nama !== undefined && (!best || score > best.score)) {
+        best = { index: i, fieldToCol: fieldToCol, score: score };
+      }
+    }
+    return best;
+  }
+
+  function parseImportRows(rows){
+    var header = findHeaderRow(rows);
+    if (!header) {
+      throw new Error("Kolom “Nama Produk” tidak ditemukan di baris judul. " +
+        "Periksa judul kolom file Anda, atau pakai template yang bisa diunduh di bawah.");
+    }
+    function cell(row, field){
+      var col = header.fieldToCol[field];
+      return col === undefined ? "" : row[col];
+    }
+    var existingByName = {};
+    products.forEach(function(p){
+      var key = cellText(p.nama);
+      if (key && !(key in existingByName)) existingByName[key] = p;
+    });
+
+    var items = [], byName = {}, skipped = [], duplicates = 0;
+    for (var i = header.index + 1; i < rows.length; i++) {
+      var row = rows[i] || [];
+      var empty = row.every(function(c){ return cellText(c) === ""; });
+      if (empty) continue;
+      var nama = cellText(cell(row, "nama"));
+      if (!nama) { skipped.push(i + 1); continue; }
+      var stok = parseStock(cell(row, "stok"));
+      var produk = {
+        tampil: normalizeTampil(cell(row, "tampil")),
+        kategori: cellText(cell(row, "kategori")) || "Aksesoris",
+        nama: nama,
+        spesifikasi: cellText(cell(row, "spesifikasi")),
+        harga: parseMoney(cell(row, "harga")),
+        harga_coret: parseMoney(cell(row, "harga_coret")),
+        stok: stok,
+        status_stok: normalizeStatus(cell(row, "status_stok"), stok),
+        kondisi: normalizeKondisi(cell(row, "kondisi")),
+        link_foto: cellText(cell(row, "link_foto")),
+        keterangan: cellText(cell(row, "keterangan"))
+      };
+      var existing = existingByName[nama];
+      var item = {
+        produk: produk,
+        existingRow: existing ? existing.row : null,
+        sourceRow: i + 1
+      };
+      if (nama in byName) { items[byName[nama]] = item; duplicates++; }
+      else { byName[nama] = items.length; items.push(item); }
+    }
+    var missing = Object.keys(FIELD_LABELS).filter(function(f){
+      return header.fieldToCol[f] === undefined;
+    }).map(function(f){ return FIELD_LABELS[f]; });
+    return {
+      items: items, skipped: skipped, duplicates: duplicates,
+      missing: missing, headerRow: header.index + 1
+    };
+  }
+
+  /* CSV dibaca sendiri (pemisah koma/titik koma/tab), tanpa pustaka luar. */
+  function parseCSV(text){
+    text = String(text || "").replace(/^\uFEFF/, "");
+    var firstLine = text.split(/\r\n|\r|\n/)[0] || "";
+    var counts = { ",": 0, ";": 0, "\t": 0 };
+    for (var c = 0; c < firstLine.length; c++) {
+      if (firstLine[c] in counts) counts[firstLine[c]]++;
+    }
+    var delim = ",", best = -1;
+    for (var d in counts) { if (counts[d] > best) { best = counts[d]; delim = d; } }
+
+    var rows = [], row = [], field = "", inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === '"') {
+        if (inQuotes && text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (!inQuotes && ch === delim) {
+        row.push(field); field = "";
+      } else if (!inQuotes && (ch === "\n" || ch === "\r")) {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        rows.push(row); row = [];
+      } else {
+        field += ch;
+      }
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  /* Pustaka SheetJS dimuat saat dibutuhkan untuk membaca .xlsx/.xls. */
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("gagal memuat " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureXLSX(){
+    if (window.XLSX) return Promise.resolve();
+    if (!xlsxLoading) {
+      xlsxLoading = loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")
+        .catch(function(){
+          return loadScript("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
+        })
+        .then(function(){
+          if (!window.XLSX) throw new Error("Pustaka Excel belum termuat.");
+        })
+        .catch(function(err){ xlsxLoading = null; throw err; });
+    }
+    return xlsxLoading;
+  }
+
+  function readFileAs(file, mode){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = function(){ reject(new Error("File tidak bisa dibaca. Coba pilih file itu lagi.")); };
+      if (mode === "text") reader.readAsText(file);
+      else reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function showImportError(msg){
+    var a = $("importAlert");
+    a.textContent = msg;
+    a.className = "alert alert-error form-alert show";
+  }
+  function hideImportError(){ $("importAlert").className = "alert alert-error form-alert"; }
+
+  function resetImportUI(){
+    importItems = [];
+    importDone = false;
+    hideImportError();
+    $("importPreview").innerHTML = "";
+    $("importSummary").innerHTML = "";
+    $("importProgress").classList.add("hidden");
+    $("importProgressBar").style.width = "0";
+    $("importProgressText").textContent = "";
+    $("importFileInfo").classList.add("hidden");
+    $("importFileInfo").textContent = "";
+    $("importCancel").textContent = "Batal";
+    $("importCancel").disabled = false;
+    $("importClose").disabled = false;
+    var run = $("importRun");
+    run.disabled = true;
+    run.textContent = "Impor Sekarang";
+  }
+
+  function openImport(){
+    resetImportUI();
+    $("importOverlay").classList.add("open");
+    document.body.style.overflow = "hidden";
+    ensureXLSX().catch(function(){}); /* siapkan di latar agar file .xlsx cepat terbaca */
+  }
+  function closeImport(force){
+    if (importing && !force) return;
+    $("importOverlay").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function renderImportPreview(result, fileName, sheetName){
+    importItems = result.items;
+    var baru = result.items.filter(function(it){ return !it.existingRow; }).length;
+    var update = result.items.length - baru;
+
+    var info = "File: " + fileName;
+    if (sheetName) info += " • Sheet: " + sheetName;
+    info += " • Judul kolom di baris " + result.headerRow;
+    $("importFileInfo").textContent = info;
+    $("importFileInfo").classList.remove("hidden");
+
+    var html = '<div class="preview-stats">' +
+      '<div class="pv-stat"><div class="n">' + result.items.length + '</div><div class="l">Produk akan masuk</div></div>' +
+      '<div class="pv-stat"><div class="n">' + baru + '</div><div class="l">Produk baru</div></div>' +
+      '<div class="pv-stat"><div class="n">' + update + '</div><div class="l">Diperbarui (nama sama)</div></div>' +
+    '</div>';
+
+    if (!result.items.length) {
+      html += '<div class="notice notice-warn">Tidak ada produk yang bisa diimpor dari file ini. ' +
+        'Pastikan ada baris berisi nama produk di bawah baris judul.</div>';
+    }
+    if (result.skipped.length) {
+      var shown = result.skipped.slice(0, 10).join(", ");
+      if (result.skipped.length > 10) shown += ", dan " + (result.skipped.length - 10) + " baris lainnya";
+      html += '<div class="notice notice-warn">' + result.skipped.length +
+        ' baris dilewati karena nama produk kosong (baris ' + shown + ').</div>';
+    }
+    if (result.duplicates) {
+      html += '<div class="notice notice-warn">' + result.duplicates +
+        ' nama produk yang sama muncul lebih dari sekali di dalam file; data baris terakhir yang dipakai.</div>';
+    }
+    if (result.missing.length) {
+      html += '<div class="notice notice-info">Kolom tidak ditemukan: ' + esc(result.missing.join(", ")) +
+        '. Nilai bawaan dipakai bila perlu (Tampil: Ya, Kategori: Aksesoris, Stok: 0, Kondisi: Baru, ' +
+        'Status Stok mengikuti jumlah stok).</div>';
+    }
+
+    if (result.items.length) {
+      html += '<div class="preview-title">Contoh produk yang akan masuk</div><div class="preview-list">';
+      result.items.slice(0, 5).forEach(function(it){
+        var p = it.produk;
+        var harga = rupiah(p.harga) || "Harga tanya admin";
+        html += '<div class="pv-row"><div class="pv-main">' +
+          '<div class="pv-name">' + esc(p.nama) + '</div>' +
+          '<div class="pv-meta">' + esc(p.kategori) + ' • ' + harga +
+            ' • Stok ' + esc(p.stok) + ' • ' + esc(p.status_stok) +
+            ' • ' + esc(p.kondisi) + ' • ' + (p.tampil === "Ya" ? "Tampil" : "Sembunyi") + '</div>' +
+          '</div>' +
+          (it.existingRow
+            ? '<span class="badge badge-update">UPDATE</span>'
+            : '<span class="badge badge-new">BARU</span>') +
+        '</div>';
+      });
+      html += '</div>';
+      if (result.items.length > 5) {
+        html += '<p class="preview-more">…dan ' + (result.items.length - 5) + ' produk lainnya.</p>';
+      }
+    }
+    $("importPreview").innerHTML = html;
+
+    var run = $("importRun");
+    run.disabled = !result.items.length;
+    run.textContent = result.items.length
+      ? "Impor Sekarang (" + result.items.length + " produk)"
+      : "Impor Sekarang";
+  }
+
+  function handleImportFile(file){
+    if (!file || importing) return;
+    hideImportError();
+    $("importSummary").innerHTML = "";
+    $("importProgress").classList.add("hidden");
+    importDone = false;
+    $("importCancel").textContent = "Batal";
+
+    var name = file.name || "";
+    var ext = (name.split(".").pop() || "").toLowerCase();
+    if (["xlsx", "xls", "csv"].indexOf(ext) === -1) {
+      showImportError("Format file tidak didukung. Pilih file Excel (.xlsx/.xls) atau CSV (.csv).");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      showImportError("File terlalu besar (maksimal 15 MB). Bagi file stok menjadi beberapa file yang lebih kecil.");
+      return;
+    }
+    $("importRun").disabled = true;
+    $("importRun").textContent = "Impor Sekarang";
+    $("importPreview").innerHTML =
+      '<div class="reading-box"><div class="spinner dark"></div>Membaca file ' + esc(name) + '…</div>';
+
+    var reading;
+    if (ext === "csv") {
+      reading = readFileAs(file, "text").then(function(text){
+        return { rows: parseCSV(text), sheetName: "" };
+      });
+    } else {
+      reading = ensureXLSX().catch(function(){
+        throw new Error("Pustaka pembaca Excel belum bisa dimuat. Periksa koneksi internet lalu coba lagi, " +
+          "atau simpan file sebagai CSV lalu impor file CSV itu.");
+      }).then(function(){
+        return readFileAs(file, "buffer");
+      }).then(function(buffer){
+        var wb = window.XLSX.read(new Uint8Array(buffer), { type: "array" });
+        var sheetName = wb.SheetNames[0];
+        if (!sheetName) throw new Error("File Excel ini tidak memiliki sheet.");
+        var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {
+          header: 1, defval: "", raw: true
+        });
+        return { rows: rows, sheetName: sheetName };
+      });
+    }
+
+    reading.then(function(parsed){
+      if (!parsed.rows.length) throw new Error("File ini kosong, tidak ada baris yang bisa dibaca.");
+      var result = parseImportRows(parsed.rows);
+      renderImportPreview(result, name, parsed.sheetName);
+    }).catch(function(err){
+      importItems = [];
+      $("importPreview").innerHTML = "";
+      $("importRun").disabled = true;
+      showImportError(err.message || "File tidak bisa dibaca. Periksa format file lalu coba lagi.");
+    });
+  }
+
+  function updateImportProgress(done, total, label){
+    $("importProgressBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+    $("importProgressText").textContent = label;
+  }
+
+  function finishImport(results){
+    importing = false;
+    importDone = true;
+    var total = importItems.length;
+    var berhasil = results.added + results.updated;
+    updateImportProgress(total, total,
+      "Selesai: " + berhasil + " dari " + total + " produk berhasil diimpor.");
+
+    var html = '<div class="notice ' + (results.failed.length ? "notice-warn" : "notice-ok") +
+      ' import-summary">Impor selesai: <b>' + berhasil + ' berhasil</b> (' +
+      results.added + ' produk baru, ' + results.updated + ' diperbarui)' +
+      (results.failed.length ? ', <b>' + results.failed.length + ' gagal</b>.' : '.');
+    if (results.failed.length) {
+      html += '<ul>' + results.failed.slice(0, 10).map(function(f){
+        return '<li>' + esc(f.nama) + ' — ' + esc(f.error) + '</li>';
+      }).join("") + '</ul>';
+      if (results.failed.length > 10) {
+        html += '<p style="margin:8px 0 0">…dan ' + (results.failed.length - 10) + ' kegagalan lainnya.</p>';
+      }
+      html += '<p style="margin:8px 0 0">Produk yang gagal bisa dicoba lagi dengan mengimpor file yang sama; ' +
+        'yang sudah berhasil akan diperbarui, bukan digandakan.</p>';
+    }
+    html += '</div>';
+    $("importSummary").innerHTML = html;
+
+    $("importCancel").disabled = false;
+    $("importCancel").textContent = "Tutup";
+    $("importClose").disabled = false;
+    var run = $("importRun");
+    run.disabled = true;
+    run.textContent = "Selesai Diimpor";
+    loadProducts(berhasil
+      ? "Impor selesai: " + berhasil + " produk masuk ke katalog."
+      : "Impor selesai, tetapi tidak ada produk yang berhasil masuk.");
+  }
+
+  function runImport(){
+    if (importing || importDone || !importItems.length) return;
+    importing = true;
+    hideImportError();
+    $("importSummary").innerHTML = "";
+    $("importProgress").classList.remove("hidden");
+    $("importCancel").disabled = true;
+    $("importClose").disabled = true;
+    var run = $("importRun");
+    run.disabled = true;
+    run.innerHTML = '<span class="spinner"></span> Mengimpor…';
+
+    var total = importItems.length;
+    var results = { added: 0, updated: 0, failed: [] };
+    var chain = Promise.resolve();
+
+    importItems.forEach(function(item, idx){
+      chain = chain.then(function(){
+        updateImportProgress(idx, total,
+          "Mengimpor " + (idx + 1) + " dari " + total + ": " + item.produk.nama);
+        var extra = { produk: item.produk };
+        for (var k in item.produk) extra[k] = item.produk[k];
+        if (item.existingRow) extra.row = item.existingRow;
+        return api(item.existingRow ? "update" : "add", extra, 60000)
+          .then(function(){
+            if (item.existingRow) results.updated++; else results.added++;
+            updateImportProgress(idx + 1, total,
+              "Mengimpor " + (idx + 1) + " dari " + total + ": " + item.produk.nama);
+          })
+          .catch(function(err){
+            if (/login salah/i.test(err.message || "")) throw err;
+            results.failed.push({ nama: item.produk.nama, error: err.message });
+            updateImportProgress(idx + 1, total,
+              "Mengimpor " + (idx + 1) + " dari " + total + ": " + item.produk.nama);
+          });
+      });
+    });
+
+    chain.then(function(){
+      finishImport(results);
+    }).catch(function(err){
+      importing = false;
+      closeImport(true);
+      if (!handleAuthError(err)) toast("Impor berhenti: " + err.message, false);
+    });
+  }
+
+  function downloadTemplate(){
+    var headers = ["Tampil","Kategori","Nama Produk","Spesifikasi","Harga","Harga Coret",
+                   "Stok","Status Stok","Kondisi","Link Foto","Keterangan"];
+    var contoh = ["Ya","Laptop","Contoh Laptop Lenovo IdeaPad Slim 3",
+                  "Intel Core i5, RAM 8GB, SSD 512GB, layar 14 inci",
+                  "5500000","6500000","5","Tersedia","Baru","","Garansi toko 1 bulan"];
+    function csvCell(v){
+      var s = String(v == null ? "" : v);
+      return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    /* Titik koma agar langsung rapi dibuka di Excel Indonesia; importer menerima keduanya. */
+    var text = "\uFEFF" + headers.map(csvCell).join(";") + "\r\n" +
+               contoh.map(csvCell).join(";") + "\r\n";
+    var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "template-stok-sinergi.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("Template stok diunduh. Isi file itu lalu impor kembali ke sini.", true);
+  }
+
+  $("importBtn").addEventListener("click", openImport);
+  $("templateBtn").addEventListener("click", downloadTemplate);
+  $("templateBtn2").addEventListener("click", downloadTemplate);
+  $("importClose").addEventListener("click", function(){ closeImport(false); });
+  $("importCancel").addEventListener("click", function(){ closeImport(false); });
+  $("importOverlay").addEventListener("click", function(ev){
+    if (ev.target === this) closeImport(false);
+  });
+  $("importRun").addEventListener("click", runImport);
+  $("dropZone").addEventListener("click", function(){
+    if (!importing) $("importFile").click();
+  });
+  $("importFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    handleImportFile(f);
+  });
+  ["dragenter", "dragover"].forEach(function(evt){
+    $("dropZone").addEventListener(evt, function(ev){
+      ev.preventDefault();
+      this.classList.add("drag");
+    });
+  });
+  ["dragleave", "drop"].forEach(function(evt){
+    $("dropZone").addEventListener(evt, function(ev){
+      ev.preventDefault();
+      this.classList.remove("drag");
+    });
+  });
+  $("dropZone").addEventListener("drop", function(ev){
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    handleImportFile(f);
+  });
+
   document.addEventListener("keydown", function(ev){
     if (ev.key !== "Escape") return;
-    if ($("confirmOverlay").classList.contains("open")) closeConfirm();
+    if ($("importOverlay").classList.contains("open")) closeImport(false);
+    else if ($("confirmOverlay").classList.contains("open")) closeConfirm();
     else if ($("formOverlay").classList.contains("open")) closeForm();
   });
 
