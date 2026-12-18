@@ -233,10 +233,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--sky);outline-off
 }
 .form-note{margin-top:.7rem;font-size:.85rem;color:var(--muted);text-align:center}
 
-/* formulir singkat (nama + WhatsApp) sebelum lanjut WhatsApp */
-.modal-overlay{position:fixed;inset:0;z-index:120;background:rgba(6,28,58,.55);display:none;align-items:center;justify-content:center;padding:1rem}
+/* formulir singkat (nama + WhatsApp) sebelum lanjut WhatsApp.
+   z-index harus di atas panel chat (200) dan tombol Tanya (190):
+   tombol "Lanjut ke WhatsApp" di dalam chatbox membuka formulir ini,
+   bila lapisannya di bawah panel chat formulirnya tertutup penuh di
+   smartphone sehingga klik terasa tidak berfungsi. */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(6,28,58,.55);display:none;overflow-y:auto;padding:1rem}
 .modal-overlay.open{display:flex}
-.modal-card{background:var(--surface);color:var(--ink);border-radius:20px;padding:1.6rem;width:min(430px,100%);
+.modal-card{margin:auto;background:var(--surface);color:var(--ink);border-radius:20px;padding:1.6rem;width:min(430px,100%);
   max-height:calc(100dvh - 2rem);overflow-y:auto;box-shadow:var(--shadow)}
 .modal-head{display:flex;align-items:flex-start;gap:1rem}
 .modal-head h3{font-size:1.15rem}
@@ -789,12 +793,22 @@ function closeQuickForm(){
   document.getElementById("quickOverlay").classList.remove("open");
   pendingWaAction = null;
 }
+/* Buka WhatsApp di tab baru; bila popup diblokir browser (window.open
+   mengembalikan null), lanjutkan di tab yang sama agar tombol tidak
+   terasa mati. "noopener" tidak dipakai di window.open karena membuat
+   hasilnya selalu null sehingga blokir popup tidak bisa dideteksi —
+   opener diputus manual setelah tab terbuka. */
+function openWa(url){
+  var w = window.open(url, "_blank");
+  if(w){ try{ w.opener = null; }catch(e){} }
+  else window.location.href = url;
+}
 function finishPendingWa(){
   var action = pendingWaAction;
   closeQuickForm();
   if(!action) return;
   if(action.source) action.source.dataset.recorded = "1";
-  window.open(action.url, "_blank", "noopener");
+  openWa(action.url);
 }
 /* Dipakai tombol katalog/sparepart/chatbox sebelum membuka WhatsApp.
    Mengembalikan true bila klik ditahan untuk formulir singkat. */
@@ -906,7 +920,7 @@ document.getElementById("consultForm").addEventListener("submit", function(e){
   if(unit) lines.push("Perangkat: " + unit);
   if(keluhan) lines.push("Keterangan: " + keluhan);
   lines.push("Data saya sudah terkirim ke admin lewat formulir website.");
-  window.open(waLink(lines.join("\n")), "_blank", "noopener");
+  openWa(waLink(lines.join("\n")));
   notice.className = "form-notice show ok";
   notice.textContent = "Mengirim data ke admin Sinergi…";
   sent.then(function(ok){
