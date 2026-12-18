@@ -267,17 +267,18 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
 .copy{border-top:1px solid rgba(255,255,255,.15);margin-top:2rem;padding-top:1.2rem;font-size:.85rem;color:#93aecb}
 
 /* chatbox */
-.chat-fab{position:fixed;right:18px;z-index:90;display:inline-flex;align-items:center;gap:.55rem;min-height:56px;padding:.8rem 1.25rem;
+.chat-fab{position:fixed;right:18px;z-index:190;display:inline-flex;align-items:center;gap:.55rem;min-height:56px;padding:.8rem 1.25rem;
   border:none;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--shadow);
   bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .chat-fab:hover{background:var(--navy2)}
 .chat-fab .ping{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#37d67a;border:2.5px solid var(--bg)}
-.chat-panel{position:fixed;right:18px;z-index:95;width:min(392px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));
+.chat-panel{position:fixed;right:18px;z-index:200;width:min(392px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));
   bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
   display:none;flex-direction:column;overflow:hidden}
 .chat-panel.open{display:flex}
-.chat-head{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:.95rem 1.1rem;display:flex;align-items:center;gap:.75rem}
+.chat-head{flex:none;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:.95rem 1.1rem;display:flex;align-items:center;gap:.75rem}
+.chat-head>span{min-width:0}
 .chat-head img{width:38px;background:#fff;border-radius:9px;padding:3px}
 .chat-head b{display:block;line-height:1.25}
 .chat-head small{color:#cfe5f7;font-size:.8rem}
@@ -295,15 +296,27 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
 .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.typing i{animation:none}html{scroll-behavior:auto}}
-.chips{display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem .9rem 0;background:var(--surface)}
+.chips{flex:none;display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem .9rem 0;background:var(--surface)}
 .chip{border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:999px;padding:.45rem .85rem;
   font:inherit;font-size:.83rem;font-weight:700;cursor:pointer;min-height:38px}
 .chip:hover{background:var(--surface2)}
 @media (prefers-color-scheme:dark){.chip{color:var(--sky);border-color:var(--sky)}}
-.chat-form{display:flex;gap:.55rem;padding:.8rem .9rem calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--surface)}
+.chat-form{flex:none;display:flex;gap:.55rem;padding:.8rem .9rem calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--surface)}
 .chat-form input{flex:1;border-radius:999px;min-height:48px}
 .chat-form button{width:48px;height:48px;flex:none;border:none;border-radius:50%;background:var(--blue);color:#fff;cursor:pointer;display:grid;place-items:center}
-@media(max-width:520px){.chat-panel{right:12px}.chat-fab{right:12px;padding:.8rem 1.05rem}}
+/* smartphone: panel chat tampil utuh di atas header situs, dengan jarak
+   aman dari tepi atas/bawah layar; percakapan & pilihan jawaban digulir
+   di dalam panel, header chat dan kolom ketik selalu terlihat */
+@media(max-width:640px){
+  .chat-panel{left:12px;right:12px;width:auto;height:auto;
+    top:calc(12px + env(safe-area-inset-top,0px));
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .chat-fab{right:12px;padding:.8rem 1.05rem}
+  .chat-fab.chat-open{display:none}
+  .chips{max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .chat-form input{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -2012,6 +2025,7 @@ function renderChips(list){
 var chatCtx = createChatContext();
 function openChat(){
   panel.classList.add("open");
+  fab.classList.add("chat-open");
   fab.setAttribute("aria-expanded","true");
   if(!greeted){
     greeted = true;
@@ -2019,10 +2033,13 @@ function openChat(){
     renderChips(CHIPS_HOME);
     scrollToAnswerStart(greeting);
   }
-  setTimeout(function(){ input.focus(); }, 60);
+  /* di HP jangan langsung fokus: keyboard yang muncul menggeser panel
+     hingga header chat terpotong; pelanggan mengetuk kolom ketik sendiri */
+  if(window.innerWidth > 640) setTimeout(function(){ input.focus(); }, 60);
 }
 function closeChat(){
   panel.classList.remove("open");
+  fab.classList.remove("chat-open");
   fab.setAttribute("aria-expanded","false");
   fab.focus();
 }
