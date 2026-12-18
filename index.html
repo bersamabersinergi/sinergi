@@ -360,6 +360,99 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
 .foot p{font-size:.92rem}
 .copy{border-top:1px solid rgba(255,255,255,.15);margin-top:2rem;padding-top:1.2rem;font-size:.85rem;color:#93aecb}
 
+
+/* harga khusus pondok, yayasan & lembaga kajian */
+.lembaga-panel{position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:2.5rem;
+  background:linear-gradient(125deg,#430d18 0%,#7a1220 42%,var(--navy) 100%)}
+.lembaga-panel::before{content:"";position:absolute;width:460px;height:380px;right:-170px;top:-210px;
+  background:rgba(232,182,76,.14);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lembaga-grid{position:relative;z-index:1;display:grid;grid-template-columns:.92fr 1.08fr;gap:2.4rem;align-items:start}
+.lembaga-copy .kicker{color:#f2cd7e}
+.lembaga-copy h2{font-size:clamp(1.6rem,3.2vw,2.3rem);margin-bottom:.8rem}
+.lembaga-copy>p{color:#f3e2d8}
+.lembaga-copy>p b{color:#fff}
+.lembaga-note{margin-top:1.15rem;background:rgba(255,255,255,.09);border:1px solid rgba(242,205,126,.45);
+  border-radius:14px;padding:.9rem 1.05rem;font-size:.93rem;color:#f7ead9}
+.lembaga-note b{color:#f2cd7e}
+.lembaga-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.4rem}
+.lembaga-radio{margin-top:1.15rem;font-size:.9rem;color:#e8d5c8}
+.lembaga-radio b{color:#f2cd7e}
+.lembaga-items{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.lembaga-item{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:1.05rem 1.1rem}
+.lembaga-item .li-ic{width:42px;height:42px;border-radius:12px;background:rgba(232,182,76,.18);color:#f2cd7e;
+  display:grid;place-items:center;margin-bottom:.65rem}
+.lembaga-item .li-ic svg{width:23px;height:23px}
+.lembaga-item h3{font-size:1rem;margin-bottom:.3rem}
+.lembaga-item p{color:#ecd9cf;font-size:.89rem;line-height:1.5}
+@media(max-width:900px){.lembaga-grid{grid-template-columns:1fr;gap:1.8rem}.lembaga-panel{padding:1.8rem 1.5rem}}
+@media(max-width:560px){.lembaga-items{grid-template-columns:1fr}.lembaga-panel{padding:1.5rem 1.15rem;border-radius:20px}
+  .lembaga-cta .btn{width:100%}}
+
+/* widget Radio GSM melayang */
+.radio-widget{position:fixed;left:18px;z-index:180;width:min(404px,calc(100vw - 36px));
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(120deg,#430d18,#7a1220 70%,#5c0e1a);color:#fff;border:1px solid rgba(242,205,126,.55);
+  border-radius:18px;box-shadow:0 18px 45px rgba(67,13,24,.45);padding:.7rem .8rem;
+  display:flex;align-items:center;gap:.7rem}
+.radio-play{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #f2cd7e;background:#f2cd7e;color:#430d18;
+  cursor:pointer;display:grid;place-items:center;padding:0}
+.radio-play:hover{background:#ffd98a}
+.radio-play svg{width:22px;height:22px}
+.radio-play .ic-pause{display:none}
+.radio-widget.playing .radio-play .ic-play{display:none}
+.radio-widget.playing .radio-play .ic-pause{display:block}
+.radio-info{flex:1;min-width:0}
+.radio-name{display:flex;align-items:flex-start;gap:.55rem;font-family:"Sora",sans-serif;font-weight:800;font-size:.95rem;line-height:1.3}
+.radio-title{white-space:nowrap}
+.radio-name .radio-live{margin-left:.3rem;vertical-align:middle}
+.radio-live{flex:none;display:inline-flex;align-items:center;gap:.32rem;background:#d92d20;color:#fff;border-radius:999px;
+  padding:.12rem .55rem;font-size:.66rem;font-weight:800;letter-spacing:.08em}
+.radio-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:livepulse 1.6s infinite}
+@media (prefers-reduced-motion:reduce){.radio-live i{animation:none}.radio-eq i{animation:none!important}}
+.radio-status{display:flex;align-items:center;gap:.5rem;color:#f3d9c8;font-size:.78rem;line-height:1.35;margin-top:.15rem}
+.radio-eq{display:none;align-items:flex-end;gap:2.5px;height:13px;flex:none}
+.radio-eq i{width:3.5px;border-radius:2px;background:#f2cd7e;height:5px}
+.radio-widget.playing .radio-eq{display:inline-flex}
+.radio-widget.playing .radio-eq i{animation:eqbar .9s ease-in-out infinite}
+.radio-widget.playing .radio-eq i:nth-child(2){animation-delay:.25s}
+.radio-widget.playing .radio-eq i:nth-child(3){animation-delay:.5s}
+@keyframes eqbar{0%,100%{height:5px}50%{height:13px}}
+.radio-vol{flex:none;display:flex;align-items:center;gap:.35rem;color:#f2cd7e}
+.radio-vol svg{width:18px;height:18px;flex:none}
+.radio-vol input{width:56px;min-height:0;padding:0;border:none;background:transparent;accent-color:#f2cd7e;cursor:pointer}
+.radio-close{flex:none;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;
+  font-size:.95rem;cursor:pointer;display:grid;place-items:center;padding:0}
+.radio-close:hover{background:rgba(255,255,255,.28)}
+.radio-widget.hidden{display:none}
+@media(max-width:640px){
+  /* ringkas di kiri bawah, tidak menutupi tombol Tanya Sinergi di kanan */
+  .hero-grid{padding:1.7rem 0 3.2rem}
+  body .chat-fab{padding:.65rem .8rem;font-size:.9rem;min-height:50px}
+  .radio-widget{left:12px;width:min(222px,calc(100vw - 182px));min-width:0;padding:.55rem .65rem;gap:.55rem;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .radio-play{width:40px;height:40px}
+  .radio-name{font-size:.84rem;gap:.45rem}
+  .radio-live{padding:.1rem .45rem;font-size:.6rem}
+  .radio-status{font-size:.7rem;line-height:1.3}
+  .radio-vol{display:none}
+  .radio-widget.expanded .radio-vol{display:flex;position:absolute;left:0;right:0;bottom:calc(100% + 8px);
+    background:#430d18;border:1px solid rgba(242,205,126,.55);border-radius:12px;padding:.55rem .8rem}
+  .radio-widget.expanded .radio-vol input{flex:1;width:auto}
+  .radio-close{position:absolute;top:-10px;right:-6px;width:27px;height:27px;background:#430d18;
+    border:1.5px solid rgba(242,205,126,.7);font-size:.8rem;box-shadow:0 4px 14px rgba(67,13,24,.4)}
+}
+@media(max-width:380px){
+  body .chat-fab{padding:.6rem .72rem;font-size:.86rem}
+  .radio-widget{width:min(202px,calc(100vw - 168px))}
+  .radio-name{font-size:.78rem}
+}
+.radio-vol-btn{display:none}
+@media(max-width:640px){
+  .radio-vol-btn{flex:none;width:31px;height:31px;border-radius:50%;border:none;background:rgba(255,255,255,.14);
+    color:#f2cd7e;cursor:pointer;display:grid;place-items:center;padding:0}
+  .radio-vol-btn svg{width:18px;height:18px}
+}
+
 /* chatbox */
 .chat-fab{position:fixed;right:18px;z-index:190;display:inline-flex;align-items:center;gap:.55rem;min-height:56px;padding:.8rem 1.25rem;
   border:none;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--shadow);
@@ -426,6 +519,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
       <a href="#katalog">Katalog</a>
       <a href="#tracking" class="nav-track">Tracking Servis</a>
       <a href="#layanan">Layanan</a>
+      <a href="#lembaga">Harga Lembaga</a>
       <a href="#tim">Tim Kami</a>
       <a href="#cara-order">Cara Order</a>
       <a href="#konsultasi">Konsultasi</a>
@@ -656,6 +750,60 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
     </div>
   </section>
 
+
+  <!-- HARGA KHUSUS PONDOK, YAYASAN & LEMBAGA KAJIAN -->
+  <section id="lembaga" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="lembaga-panel">
+        <div class="lembaga-grid">
+          <div class="lembaga-copy">
+            <span class="kicker">Untuk Teman Kajian &amp; Lembaga Dakwah</span>
+            <h2>Harga Khusus Pondok, Yayasan &amp; Lembaga Kajian</h2>
+            <p>Sinergi ingin layanan ini dinikmati <b>semua teman-teman kajian</b> — pondok pesantren, yayasan, dan lembaga dakwah. Karena itu ada <b>harga khusus yang lebih murah</b> untuk kebutuhan lembaga: servis maupun pengadaan perangkat untuk lab, kantor, asrama, dan pengurus.</p>
+            <p class="lembaga-note"><b>Berapa harga khususnya?</b> Dibicarakan lewat WhatsApp sesuai kebutuhan lembaga Anda — jenis layanan, jumlah unit, dan kondisi perangkatnya. Sebutkan nama pondok/yayasan/lembaga Anda, nanti kami sampaikan harga khusus terbaiknya. Tanpa kewajiban, silakan bertanya dulu.</p>
+            <div class="lembaga-cta">
+              <a class="btn btn-wa" id="lembagaWaBtn" href="https://wa.me/6282242405919?text=Halo%20Sinergi%2C%20saya%20dari%20pondok%20%2F%20yayasan%20%2F%20lembaga%20kajian%20mau%20mengajukan%20harga%20khusus%20lembaga.%20Nama%20lembaga%20dan%20kebutuhan%20kami%3A%20" target="_blank" rel="noopener">Ajukan Harga Khusus via WhatsApp</a>
+              <button class="btn btn-ghost" type="button" id="lembagaFormBtn">Isi Formulir Konsultasi Lembaga</button>
+            </div>
+            <p class="lembaga-radio">Sambil browsing, dengarkan <b>Radio GSM 98.8 FM Brebes</b> — widget radionya melayang di pojok layar dan berusaha menyala sendiri begitu halaman dibuka.</p>
+          </div>
+          <div class="lembaga-items">
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+              <h3>Komputer &amp; Laptop Lab</h3>
+              <p>Servis dan pengadaan komputer/laptop lab, upgrade SSD &amp; RAM, install ulang, dan perawatan berkala unit-unit lembaga.</p>
+            </div>
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 13.5h10v7H7v-7Z"/></svg></div>
+              <h3>Printer Kantor Pondok</h3>
+              <p>Servis dan pengadaan printer kantor pondok/yayasan — paper jam, hasil cetak bergaris, roller, dan perawatan rutin.</p>
+            </div>
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 8.5 14 5l1.2 3.6L4.2 12.1 3 8.5Z"/><path d="M9 10.8v3.7a3 3 0 0 0 3 3h7M14.5 5.6a4.5 4.5 0 0 1 3 4.4"/></svg></div>
+              <h3>CCTV Keamanan Pondok</h3>
+              <p>Jual, pasang, dan rawat CCTV untuk gerbang, asrama, kelas, dan kantor — bisa dipantau pengurus dari HP.</p>
+            </div>
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+              <h3>Jaringan WiFi Asrama &amp; Kantor</h3>
+              <p>Instalasi dan perbaikan jaringan LAN/WiFi asrama, kelas, dan kantor — router, access point, kabel LAN, Mikrotik.</p>
+            </div>
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.8h3"/></svg></div>
+              <h3>Servis HP Pengurus</h3>
+              <p>Ganti LCD, baterai, konektor cas, dan perbaikan HP pengurus serta ustadz/ustadzah agar komunikasi lembaga lancar.</p>
+            </div>
+            <div class="lembaga-item">
+              <div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+              <h3>Sparepart</h3>
+              <p>Sparepart komputer/laptop, printer, HP, dan CCTV untuk kebutuhan lembaga — tanyakan stok dan harga khususnya.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- TIM + SPAREPART -->
   <section id="tim" style="padding-top:1rem">
     <div class="wrap">
@@ -757,6 +905,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
             <option data-kategori="CCTV">CCTV (beli / pasang / servis)</option>
             <option data-kategori="Sparepart">Beli sparepart</option>
             <option data-kategori="Lainnya">Jaringan Komputer (instalasi / perbaikan LAN &amp; WiFi)</option>
+            <option data-kategori="Lembaga / Pondok / Yayasan" value="Harga khusus pondok, yayasan &amp; lembaga kajian">Harga khusus pondok, yayasan &amp; lembaga kajian</option>
             <option data-kategori="Lainnya">Lainnya</option>
           </select>
           <label for="fUnit">Merek &amp; tipe perangkat (jika ada)</label>
@@ -776,6 +925,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
         <details><summary>Apakah harus datang ke toko?</summary><p>Tidak perlu datang ke toko. Konsultasi, tanya stok, dan penjadwalan semuanya lewat WhatsApp. Khusus pembelian, prosesnya tatap muka: kita sepakati waktu dan tempat bertemu, Anda cek unitnya langsung, lalu bayar saat serah terima.</p></details>
         <details><summary>Bagaimana proses pembeliannya?</summary><p>Pilih produk di katalog, tanya stok dan harga terbaru lewat WhatsApp, lalu sepakati waktu dan tempat bertemu. Pembelian diselesaikan tatap muka — unit dicek langsung di depan Anda dan pembayaran dilakukan saat serah terima.</p></details>
         <details><summary>Bagaimana cara memantau status servis saya?</summary><p>Setelah order/servis Anda tercatat lewat formulir konsultasi atau tombol WhatsApp di website ini, Anda menerima <b>kode tracking</b> (contoh: SNR-XXXXXX) — simpan kode itu. Lalu buka bagian <b><a href="#tracking">Tracking Status Servis</a></b> di website ini, masukkan kode tracking dan nomor WhatsApp yang Anda pakai, dan tekan <b>Cek Status</b>. Statusnya — <b>Baru, Diproses, Selesai</b> (atau Batal) — tampil beserta keterangan terbaru dari admin dan <b>diperbarui otomatis tiap 30 detik</b> selama hasilnya tampil, jadi Anda bisa memantau terus perkembangannya dari halaman ini. Kode dan nomor terakhir tersimpan di browser Anda, sehingga kunjungan berikutnya statusnya langsung tampil.</p></details>
+        <details><summary>Apakah ada harga khusus untuk pondok, yayasan, atau lembaga kajian?</summary><p>Ada. Sinergi menyediakan <b><a href="#lembaga">harga khusus pondok, yayasan &amp; lembaga kajian</a></b> yang lebih murah untuk teman-teman kajian dan lembaga dakwah — meliputi servis dan pengadaan komputer/laptop lab, printer kantor pondok, CCTV keamanan pondok, jaringan WiFi asrama dan kantor, servis HP pengurus, dan sparepart. Besaran harga khususnya dibicarakan lewat WhatsApp sesuai kebutuhan lembaga, jenis layanan, dan jumlah unitnya. Ajukan lewat tombol WhatsApp di bagian tersebut atau isi formulir konsultasi dengan kebutuhan <b>Harga khusus pondok, yayasan &amp; lembaga kajian</b>.</p></details>
         <details><summary>Berapa biaya servisnya?</summary><p>Biaya tergantung jenis kerusakan dan sparepart yang dibutuhkan. Ceritakan gejala dan tipe perangkat Anda lewat WhatsApp, tanyakan estimasi awalnya.</p></details>
         <details><summary>Apakah ada produk second / bekas?</summary><p>Kami terkadang menjual produk second (bekas) — misalnya laptop, komputer, monitor, komponen, dan printer — tergantung stok yang tersedia. Di katalog, produk diberi label kondisi <b>Baru</b> atau <b>Second</b> dan bisa disaring lewat filter Kondisi. Karena stok second cepat berubah, tanyakan ketersediaan dan harga terbarunya lewat WhatsApp. Pembeliannya tetap tatap muka, jadi Anda bisa mengecek kondisi unitnya langsung sebelum bayar saat serah terima.</p></details>
         <details><summary>Bisa jual laptop lama saya?</summary><p>Bisa, kami menerima produk second. Kirim foto, merek, tipe, dan kondisi laptop/komputer Anda lewat WhatsApp, kami bantu nilai dan tawarkan harga atau opsi tukar tambah.</p></details>
@@ -818,6 +968,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
         <a href="#layanan">CCTV</a>
         <a href="#jaringan">Jaringan Komputer</a>
         <a href="#sparepart">Jual Sparepart</a>
+        <a href="#lembaga">Harga Khusus Pondok &amp; Lembaga</a>
         <a href="#tim">Tim Kami</a>
       </div>
       <div>
@@ -886,6 +1037,27 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
     </button>
   </form>
+</div>
+
+<!-- WIDGET RADIO GSM: melayang, berusaha otomatis play -->
+<div class="radio-widget" id="radioWidget" role="region" aria-label="Radio GSM 98.8 FM Brebes">
+  <button type="button" class="radio-play" id="radioPlayBtn" aria-label="Putar Radio GSM">
+    <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+    <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+  </button>
+  <div class="radio-info">
+    <div class="radio-name"><span class="radio-title">Radio GSM 98.8 FM<br>Brebes <span class="radio-live"><i aria-hidden="true"></i>LIVE</span></span></div>
+    <div class="radio-status"><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="radioStatus" aria-live="polite">Menyambungkan siaran…</span></div>
+  </div>
+  <button type="button" class="radio-vol-btn" id="radioVolBtn" aria-label="Atur volume radio" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+  </button>
+  <div class="radio-vol">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <input type="range" id="radioVolume" min="0" max="100" value="80" aria-label="Volume Radio GSM">
+  </div>
+  <button type="button" class="radio-close" id="radioCloseBtn" aria-label="Tutup widget Radio GSM">✕</button>
+  <audio id="radioAudio" src="https://icecast.surau.tv/gsmbrebes" preload="auto"></audio>
 </div>
 
 <script>
@@ -1213,6 +1385,26 @@ document.getElementById("sparepartWaBtn").addEventListener("click", function(e){
   handleWaAction(e, {url:this.href, source:this, kategori:"Sparepart",
     produk:"Tanya stok sparepart",
     detail:"Dari panel sparepart website (komputer/laptop, printer, HP, CCTV)"});
+});
+
+/* harga khusus pondok, yayasan & lembaga kajian */
+document.getElementById("lembagaWaBtn").addEventListener("click", function(e){
+  handleWaAction(e, {url:this.href, source:this, kategori:"Lembaga / Pondok / Yayasan",
+    produk:"Pengajuan harga khusus pondok / yayasan / lembaga kajian",
+    detail:"Dari bagian Harga Khusus Pondok, Yayasan & Lembaga Kajian website"});
+});
+document.getElementById("lembagaFormBtn").addEventListener("click", function(){
+  var select = document.getElementById("fKebutuhan");
+  select.value = "Harga khusus pondok, yayasan & lembaga kajian";
+  var keluhan = document.getElementById("fKeluhan");
+  if(!keluhan.value.trim()){
+    keluhan.value = "Kami dari pondok / yayasan / lembaga kajian: (nama lembaga). Kebutuhan kami: (mis. servis laptop lab / printer kantor / CCTV / WiFi asrama). Jumlah unit: ";
+  }
+  var section = document.getElementById("konsultasi");
+  if(section) section.scrollIntoView({behavior:"smooth", block:"start"});
+  if(window.innerWidth > 640){
+    setTimeout(function(){ document.getElementById("fNama").focus(); }, 650);
+  }
 });
 
 /* status buka/tutup (WIB) */
@@ -2303,7 +2495,7 @@ function buildWa(ctx, fallbackText){
   lines.push("Mohon dibantu diagnosa awal dan info estimasinya. Terima kasih.");
   return lines.join("\n");
 }
-var CHIPS_HOME = ["Cek status servis saya","Laptop saya lemot","WiFi lemot / putus-putus","Printer kertas macet","HP tidak bisa dicas","CCTV tidak bisa dipantau dari HP","Lihat katalog produk","Ada produk second?","Jam buka & lokasi"];
+var CHIPS_HOME = ["Harga khusus pondok / lembaga?","Cek status servis saya","Laptop saya lemot","WiFi lemot / putus-putus","Printer kertas macet","HP tidak bisa dicas","CCTV tidak bisa dipantau dari HP","Lihat katalog produk","Ada produk second?","Jam buka & lokasi"];
 var CHIPS_AFTER = ["Cek status servis saya","Keluhan lain","Harga servis berapa?","Cara order bagaimana?"];
 
 function complaintAnswer(ctx, device, symptom, priceAsked){
@@ -2344,7 +2536,7 @@ function infoAnswer(kind, ctx, openNow, raw){
       return {text:"Halo, senang bisa membantu! Ceritakan saja keluhan perangkat Anda — misalnya “laptop lemot”, “WiFi lemot putus-putus”, “printer macet”, “HP tidak bisa dicas”, atau “CCTV tidak bisa dipantau dari HP” — nanti saya bantu analisa awalnya.\n\nAtau tanya soal layanan, harga, dan cara order juga boleh.",
         wa:null, chips:CHIPS_HOME};
     case "layanan":
-      return {text:"Layanan Sinergi:\n• **Jual beli komputer & laptop baru dan second (bekas)** — termasuk menerima produk second dan tukar tambah perangkat lama\n• **Servis laptop & komputer** — upgrade SSD/RAM, ganti layar/baterai/keyboard, install ulang, perbaikan hardware\n• **Servis printer** inkjet & laser — paper jam, roller, mekanik, perawatan\n• **Servis HP** — ganti LCD, baterai, konektor cas, mati total, bootloop, software\n• **CCTV** — jual paket, pemasangan, setting pantau dari HP, perawatan\n• **Jaringan komputer** — instalasi & perbaikan LAN/WiFi kantor, sekolah, dan rumah; router, switch, access point, kabel LAN, setting Mikrotik\n• **Jual sparepart** — komputer/laptop, printer, HP, dan CCTV\n\nKami tim berenam dengan teknisi khusus tiap perangkat. Keluhan atau kebutuhan Anda yang mana?",
+      return {text:"Layanan Sinergi:\n• **Jual beli komputer & laptop baru dan second (bekas)** — termasuk menerima produk second dan tukar tambah perangkat lama\n• **Servis laptop & komputer** — upgrade SSD/RAM, ganti layar/baterai/keyboard, install ulang, perbaikan hardware\n• **Servis printer** inkjet & laser — paper jam, roller, mekanik, perawatan\n• **Servis HP** — ganti LCD, baterai, konektor cas, mati total, bootloop, software\n• **CCTV** — jual paket, pemasangan, setting pantau dari HP, perawatan\n• **Jaringan komputer** — instalasi & perbaikan LAN/WiFi kantor, sekolah, dan rumah; router, switch, access point, kabel LAN, setting Mikrotik\n• **Jual sparepart** — komputer/laptop, printer, HP, dan CCTV\n• **Harga khusus pondok, yayasan & lembaga kajian** — lebih murah untuk teman kajian dan lembaga dakwah, dibicarakan lewat WhatsApp\n\nKami tim berenam dengan teknisi khusus tiap perangkat. Keluhan atau kebutuhan Anda yang mana?",
         wa:null, chips:CHIPS_HOME};
     case "tim":
       return {text:"Sinergi dikelola **tim berenam**:\n• 1 orang mengontrol website & layanan online\n• 1 orang pemilik produk & sparepart\n• 4 teknisi khusus: **teknisi CCTV**, **teknisi komputer/laptop**, **teknisi printer**, dan **teknisi HP**\n\nJadi perangkat Anda ditangani teknisi yang memang bidangnya. Keluhan Anda soal perangkat apa?",
@@ -2359,6 +2551,12 @@ function infoAnswer(kind, ctx, openNow, raw){
       return {text:"Ya, kami **jual sparepart** juga:\n• **Komputer/laptop** — layar, baterai, keyboard, charger, SSD, RAM\n• **Printer** — print head, roller, tinta, sparepart mekanik\n• **HP** — LCD, baterai, konektor cas\n• **CCTV** — kamera, DVR/NVR, adaptor, kabel\n\nSebutkan merek & tipe perangkatnya agar sparepart-nya tepat. Pembelian dilakukan **tatap muka**: cek barang langsung, baru bayar saat serah terima. Mau sekalian dipasangkan teknisi kami juga bisa.",
         wa:"Halo Sinergi, saya mau tanya stok dan harga sparepart. Perangkat saya (merek/tipe) dan sparepart yang dicari: ",
         record:{kategori:"Sparepart", produk:"Tanya stok sparepart"}, chips:CHIPS_AFTER};
+    case "lembaga":
+      ctx.complaint = ctx.complaint || raw;
+      return {text:"Ada, Sinergi menyediakan **harga khusus pondok, yayasan & lembaga kajian** yang lebih murah untuk teman-teman kajian dan lembaga dakwah. Layanannya meliputi:\n• **Servis & pengadaan komputer/laptop lab**\n• **Printer kantor pondok**\n• **CCTV keamanan pondok** — gerbang, asrama, kelas, kantor\n• **Jaringan WiFi asrama & kantor**\n• **Servis HP pengurus**\n• **Sparepart** komputer/laptop, printer, HP, CCTV\n\nBesaran harga khususnya **dibicarakan lewat WhatsApp** sesuai kebutuhan lembaga, jenis layanan, dan jumlah unitnya — sebutkan nama pondok/yayasan/lembaga Anda agar kami sampaikan harga khusus terbaiknya.\n\nRinciannya ada di bagian **Harga Khusus Pondok, Yayasan & Lembaga Kajian** di website ini — ketuk tombol di bawah untuk membukanya, atau langsung ajukan lewat WhatsApp.",
+        wa:"Halo Sinergi, saya dari pondok / yayasan / lembaga kajian mau mengajukan harga khusus lembaga. Nama lembaga dan kebutuhan kami: ",
+        record:{kategori:"Lembaga / Pondok / Yayasan", produk:"Pengajuan harga khusus pondok / yayasan / lembaga kajian"},
+        goto:"#lembaga", chips:CHIPS_AFTER};
     case "harga":
       return {text:"Biaya servis tergantung jenis kerusakan dan sparepart yang dibutuhkan, jadi estimasinya disampaikan setelah gejalanya diketahui. Untuk jual beli, harga mengikuti stok dan spesifikasi unit.\n\nCeritakan keluhannya di sini (misalnya “layar HP retak”), nanti saya bantu analisa awal — atau langsung tanyakan estimasinya ke admin.",
         wa:buildWa(ctx,"saya mau tanya estimasi harga/biaya. Perangkat dan keluhan saya: "), chips:CHIPS_HOME};
@@ -2424,6 +2622,7 @@ function isTrackingQuestion(t){
 }
 function detectInfo(t, raw){
   if(isTrackingQuestion(t)) return "tracking";
+  if(hasAny(t,[" pondok "," pesantren "," yayasan "," lembaga "," kajian "," harga khusus "," diskon lembaga "," harga lembaga "," teman kajian "," lembaga dakwah "])) return "lembaga";
   var words = t.trim().split(" ").length;
   if(words <= 4 && hasAny(t,[" halo "," hai "," hello "," assalamualaikum "," permisi "," selamat pagi "," selamat siang "," selamat sore "," selamat malam "])) return "salam";
   if(hasAny(t,[" terima kasih "," makasih "," thanks "])) return "terimakasih";
@@ -2603,13 +2802,13 @@ function addMsg(text, who, waText, record, gotoTarget){
   if(gotoTarget){
     var g = document.createElement("a");
     g.className = "wa-link track-link"; g.href = gotoTarget;
-    g.textContent = "Buka Tracking Status Servis ↓";
+    g.textContent = gotoTarget === "#lembaga" ? "Lihat Harga Khusus Lembaga ↓" : "Buka Tracking Status Servis ↓";
     g.addEventListener("click", function(e){
       e.preventDefault();
       panel.classList.remove("open");
       fab.classList.remove("chat-open");
       fab.setAttribute("aria-expanded","false");
-      var section = document.getElementById("tracking");
+      var section = document.getElementById(gotoTarget.replace("#",""));
       if(section) section.scrollIntoView({behavior:"smooth", block:"start"});
     });
     d.appendChild(document.createElement("br"));
@@ -2711,6 +2910,124 @@ document.getElementById("chatForm").addEventListener("submit", function(e){
   input.value = "";
   ask(v);
 });
+
+/* ---------- WIDGET RADIO GSM 98.8 FM BREBES ----------
+   Berusaha otomatis play begitu halaman dibuka. Browser umumnya
+   memblokir suara otomatis: bila terblokir, siaran mulai sendiri
+   pada sentuhan/klik pertama pelanggan di mana saja di halaman —
+   pelanggan tidak perlu mencari tombol play. Bila pelanggan
+   menjeda atau menutup widget, radio tidak menyala sendiri lagi. */
+(function(){
+  var widget = document.getElementById("radioWidget");
+  var audio = document.getElementById("radioAudio");
+  var playBtn = document.getElementById("radioPlayBtn");
+  var statusEl = document.getElementById("radioStatus");
+  var volume = document.getElementById("radioVolume");
+  var volBtn = document.getElementById("radioVolBtn");
+  if(!widget || !audio) return;
+  var STREAM = "https://icecast.surau.tv/gsmbrebes";
+  var userStopped = false;   /* pelanggan menjeda / menutup sendiri */
+  var gestureArmed = false;
+
+  audio.volume = 0.8;
+  function setStatus(text){ statusEl.textContent = text; }
+  function syncUi(){
+    var playing = !audio.paused && !audio.ended;
+    widget.classList.toggle("playing", playing);
+    playBtn.setAttribute("aria-label", playing ? "Jeda Radio GSM" : "Putar Radio GSM");
+  }
+  function disarmGesture(){
+    if(!gestureArmed) return;
+    gestureArmed = false;
+    document.removeEventListener("pointerdown", onFirstGesture, true);
+    document.removeEventListener("touchstart", onFirstGesture, true);
+    document.removeEventListener("keydown", onFirstGesture, true);
+  }
+  function armGesture(){
+    if(gestureArmed || userStopped) return;
+    gestureArmed = true;
+    document.addEventListener("pointerdown", onFirstGesture, true);
+    document.addEventListener("touchstart", onFirstGesture, true);
+    document.addEventListener("keydown", onFirstGesture, true);
+  }
+  function onFirstGesture(e){
+    /* sentuhan pada widget sendiri diatur tombol-tombolnya */
+    if(e.target && widget.contains(e.target)) return;
+    disarmGesture();
+    if(!userStopped && audio.paused) startRadio();
+  }
+  function startRadio(rejoinLive){
+    if(rejoinLive){
+      /* gabung lagi ke ujung siaran live, bukan buffer lama */
+      try{ audio.src = STREAM; audio.load(); }catch(err){}
+    }
+    setStatus("Menyambungkan siaran…");
+    var promise = audio.play();
+    if(promise && promise.catch){
+      promise.catch(function(){
+        syncUi();
+        if(userStopped) return;
+        setStatus("Ketuk di mana saja untuk mendengarkan");
+        armGesture();
+      });
+    }
+  }
+  playBtn.addEventListener("click", function(){
+    if(audio.paused){
+      userStopped = false;
+      disarmGesture();
+      startRadio(true);
+    }else{
+      userStopped = true;
+      disarmGesture();
+      audio.pause();
+    }
+  });
+  document.getElementById("radioCloseBtn").addEventListener("click", function(){
+    userStopped = true;
+    disarmGesture();
+    audio.pause();
+    try{ audio.removeAttribute("src"); audio.load(); }catch(err){}
+    widget.classList.add("hidden");
+  });
+  volume.addEventListener("input", function(){
+    audio.volume = Number(volume.value) / 100;
+    audio.muted = Number(volume.value) === 0;
+    if(audio.paused && !userStopped){ disarmGesture(); startRadio(true); }
+  });
+  if(volBtn){
+    volBtn.addEventListener("click", function(){
+      var expanded = widget.classList.toggle("expanded");
+      volBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    });
+  }
+  audio.addEventListener("playing", function(){
+    disarmGesture();
+    syncUi();
+    setStatus("Sedang diputar");
+  });
+  audio.addEventListener("waiting", function(){ setStatus("Menyambungkan siaran…"); });
+  audio.addEventListener("pause", function(){
+    syncUi();
+    if(userStopped) setStatus("Dijeda");
+  });
+  audio.addEventListener("error", function(){
+    syncUi();
+    if(!userStopped && !widget.classList.contains("hidden")){
+      setStatus("Belum tersambung — ketuk untuk coba lagi");
+      armGesture();
+    }
+  });
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title:"Radio GSM 98.8 FM Brebes", artist:"Siaran langsung Radio GSM"});
+    }catch(err){}
+  }
+  syncUi();
+  /* usaha otomatis play begitu halaman dibuka */
+  startRadio(false);
+})();
 </script>
 </body>
 </html>
