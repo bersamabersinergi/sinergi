@@ -205,6 +205,28 @@ input,select,textarea{width:100%;min-height:48px;padding:.7rem .9rem;border:1.5p
 textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--sky);outline-offset:1px;border-color:var(--sky)}
 .panel .btn{width:100%;margin-top:1.3rem}
+.form-notice{display:none;margin-top:1rem;padding:.8rem 1rem;border-radius:12px;font-size:.92rem;font-weight:600}
+.form-notice.show{display:block}
+.form-notice.ok{background:#e6f7ee;color:#0c6b34;border:1px solid #b7e6c9}
+.form-notice.err{background:#fdecec;color:#a11d1d;border:1px solid #f5c2c2}
+@media (prefers-color-scheme:dark){
+  .form-notice.ok{background:rgba(31,170,85,.16);color:#7fe3ab;border-color:rgba(31,170,85,.4)}
+  .form-notice.err{background:rgba(217,45,32,.16);color:#ffa79d;border-color:rgba(217,45,32,.4)}
+}
+.form-note{margin-top:.7rem;font-size:.85rem;color:var(--muted);text-align:center}
+
+/* formulir singkat (nama + WhatsApp) sebelum lanjut WhatsApp */
+.modal-overlay{position:fixed;inset:0;z-index:120;background:rgba(6,28,58,.55);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal-card{background:var(--surface);color:var(--ink);border-radius:20px;padding:1.6rem;width:min(430px,100%);
+  max-height:calc(100dvh - 2rem);overflow-y:auto;box-shadow:var(--shadow)}
+.modal-head{display:flex;align-items:flex-start;gap:1rem}
+.modal-head h3{font-size:1.15rem}
+.modal-head button{margin-left:auto;flex:none;background:var(--surface2);border:none;color:var(--ink);
+  width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer}
+.modal-card>p{color:var(--muted);font-size:.93rem;margin-top:.45rem}
+.modal-card .btn{width:100%;margin-top:1.1rem}
+.modal-card .btn-skip{margin-top:.6rem}
 .faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:.8rem;overflow:hidden}
 .faq summary{cursor:pointer;font-weight:700;padding:1rem 1.2rem;min-height:52px;display:flex;align-items:center;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
@@ -488,7 +510,7 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
           <div class="spare"><h4>CCTV</h4><p>Kamera, DVR/NVR, adaptor/power supply, kabel, dan perlengkapan CCTV.</p></div>
         </div>
         <p class="note">Sebutkan merek dan tipe perangkat Anda agar sparepart-nya tepat. Pembelian tetap tatap muka: cek barangnya langsung, baru bayar saat serah terima.</p>
-        <a class="btn btn-wa" href="https://wa.me/6282242405919?text=Halo%20SinergiIT%2C%20saya%20mau%20tanya%20stok%20dan%20harga%20sparepart.%20Perangkat%20saya%20(merek%2Ftipe)%20dan%20sparepart%20yang%20dicari%3A%20" target="_blank" rel="noopener">Tanya Sparepart via WhatsApp</a>
+        <a class="btn btn-wa" id="sparepartWaBtn" href="https://wa.me/6282242405919?text=Halo%20SinergiIT%2C%20saya%20mau%20tanya%20stok%20dan%20harga%20sparepart.%20Perangkat%20saya%20(merek%2Ftipe)%20dan%20sparepart%20yang%20dicari%3A%20" target="_blank" rel="noopener">Tanya Sparepart via WhatsApp</a>
       </div>
     </div>
   </section>
@@ -515,26 +537,30 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
     <div class="wrap two">
       <div class="panel">
         <h3>Konsultasi Cepat</h3>
-        <p>Isi singkat di bawah ini, lalu kirim — pesan Anda langsung tersusun rapi ke WhatsApp SinergiIT.</p>
-        <form id="consultForm">
+        <p>Isi singkat di bawah ini, lalu kirim — data Anda terkirim ke admin SinergiIT terkategori sesuai kebutuhan, lalu Anda lanjut chat WhatsApp dengan pesan yang sudah tersusun rapi.</p>
+        <form id="consultForm" novalidate>
           <label for="fNama">Nama Anda</label>
-          <input id="fNama" type="text" placeholder="Contoh: Budi" autocomplete="name">
+          <input id="fNama" type="text" placeholder="Contoh: Budi" autocomplete="name" required>
+          <label for="fWa">Nomor WhatsApp Anda</label>
+          <input id="fWa" type="tel" placeholder="Contoh: 0812-3456-7890" autocomplete="tel" inputmode="tel" required>
           <label for="fKebutuhan">Kebutuhan</label>
           <select id="fKebutuhan">
-            <option>Beli laptop / komputer</option>
-            <option>Jual / tukar tambah perangkat</option>
-            <option>Servis laptop / komputer</option>
-            <option>Servis printer</option>
-            <option>Servis HP</option>
-            <option>CCTV (beli / pasang / servis)</option>
-            <option>Beli sparepart</option>
-            <option>Lainnya</option>
+            <option data-kategori="Pembelian">Beli laptop / komputer</option>
+            <option data-kategori="Lainnya">Jual / tukar tambah perangkat</option>
+            <option data-kategori="Servis Komputer/Laptop">Servis laptop / komputer</option>
+            <option data-kategori="Servis Printer">Servis printer</option>
+            <option data-kategori="Servis HP">Servis HP</option>
+            <option data-kategori="CCTV">CCTV (beli / pasang / servis)</option>
+            <option data-kategori="Sparepart">Beli sparepart</option>
+            <option data-kategori="Lainnya">Lainnya</option>
           </select>
           <label for="fUnit">Merek &amp; tipe perangkat (jika ada)</label>
           <input id="fUnit" type="text" placeholder="Contoh: ASUS Vivobook / Epson L3210">
           <label for="fKeluhan">Ceritakan kebutuhan / keluhannya</label>
           <textarea id="fKeluhan" placeholder="Contoh: Laptop lemot saat buka aplikasi, ingin upgrade SSD. Anggaran sekitar…"></textarea>
-          <button class="btn btn-wa" type="submit">Kirim via WhatsApp</button>
+          <button class="btn btn-wa" type="submit">Kirim &amp; Lanjut ke WhatsApp</button>
+          <p class="form-notice" id="formNotice" aria-live="polite"></p>
+          <p class="form-note">Nama dan nomor WhatsApp dipakai admin untuk menindaklanjuti order / servis Anda.</p>
         </form>
       </div>
       <div class="faq" id="faq">
@@ -594,6 +620,26 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
   </div>
 </footer>
 
+<!-- FORMULIR SINGKAT: nama + WhatsApp agar order/servis tercatat ke admin -->
+<div class="modal-overlay" id="quickOverlay">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+    <div class="modal-head">
+      <h3 id="quickTitle">Sebentar, isi nama &amp; nomor WhatsApp</h3>
+      <button type="button" id="quickClose" aria-label="Tutup">✕</button>
+    </div>
+    <p>Supaya permintaan Anda tercatat rapi ke admin SinergiIT dan mudah ditindaklanjuti. Setelah ini Anda langsung lanjut ke WhatsApp.</p>
+    <form id="quickForm" novalidate>
+      <label for="qNama">Nama Anda</label>
+      <input id="qNama" type="text" placeholder="Contoh: Budi" autocomplete="name" required>
+      <label for="qWa">Nomor WhatsApp Anda</label>
+      <input id="qWa" type="tel" placeholder="Contoh: 0812-3456-7890" autocomplete="tel" inputmode="tel" required>
+      <p class="form-notice" id="quickNotice" aria-live="polite"></p>
+      <button class="btn btn-wa" type="submit">Kirim ke Admin &amp; Lanjut WhatsApp</button>
+      <button class="btn btn-outline btn-skip" type="button" id="quickSkip">Langsung WhatsApp Saja</button>
+    </form>
+  </div>
+</div>
+
 <!-- CHATBOX -->
 <button class="chat-fab" id="chatFab" aria-haspopup="dialog" aria-expanded="false">
   <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
@@ -621,6 +667,132 @@ footer{background:#061c3a;color:#c9dcef;padding:2.8rem 0 2rem;margin-top:4.2rem}
 var WA = "6282242405919";
 function waLink(text){ return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text); }
 
+/* ---------- pencatatan order/servis ke database admin ----------
+   Data terkategori (Pembelian, Servis HP, Servis Komputer/Laptop,
+   Servis Printer, CCTV, Sparepart, Lainnya) dikirim ke Web app
+   penerima data milik admin. Mode no-cors + text/plain agar tidak
+   terhalang CORS; responsnya opaque sehingga keberhasilan dibaca
+   dari selesainya pengiriman, bukan isi respons. */
+var ADMIN_ENDPOINT = "https://script.google.com/macros/s/AKfycbyITbkc9HYc2Kf3xHXFbGrTGxFSYS_CeYPxa9LfHsKWxednxcfzzdiPkGAXzLpvE8Rp/exec";
+var customer = {nama:"", wa:""};   /* hanya selama halaman dibuka */
+var customerSkipped = false;       /* pelanggan memilih langsung WhatsApp */
+
+function normalizeWa(v){
+  var d = String(v || "").replace(/\D/g, "");
+  if(d.indexOf("62") === 0) return d;
+  if(d.charAt(0) === "0") return "62" + d.slice(1);
+  if(d.charAt(0) === "8") return "62" + d;
+  return d;
+}
+function isValidWa(v){ return /^628\d{7,11}$/.test(normalizeWa(v)); }
+function deviceCategory(device){
+  return {laptop:"Servis Komputer/Laptop", hp:"Servis HP",
+          printer:"Servis Printer", cctv:"CCTV"}[device] || "Lainnya";
+}
+/* nama + nomor pelanggan: dari formulir konsultasi bila sudah diisi,
+   atau dari formulir singkat yang pernah diisi di halaman ini */
+function currentCustomer(){
+  var n = document.getElementById("fNama"), w = document.getElementById("fWa");
+  var nama = (n && n.value.trim()) || customer.nama;
+  var wa = (w && w.value.trim()) ? normalizeWa(w.value) : customer.wa;
+  return {nama:nama, wa:wa, known:!!(nama && isValidWa(wa))};
+}
+function rememberCustomer(nama, wa){
+  customer.nama = String(nama || "").trim();
+  customer.wa = normalizeWa(wa);
+  var n = document.getElementById("fNama"), w = document.getElementById("fWa");
+  if(n && !n.value.trim()) n.value = customer.nama;
+  if(w && !w.value.trim()) w.value = customer.wa;
+}
+function recordToAdmin(kategori, produk, detail){
+  var c = currentCustomer();
+  if(!c.known) return Promise.resolve(false);
+  customer.nama = c.nama; customer.wa = c.wa;
+  return fetch(ADMIN_ENDPOINT, {
+    method:"POST", mode:"no-cors", keepalive:true,
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({kategori:kategori, nama:c.nama, wa:c.wa,
+      produk_keluhan:produk || "", detail:detail || ""})
+  }).then(function(){ return true; }).catch(function(){ return false; });
+}
+
+/* formulir singkat: muncul saat tombol katalog/sparepart/chatbox diklik
+   tetapi nama & nomor pelanggan belum tersedia. Pelanggan tetap boleh
+   langsung ke WhatsApp tanpa mengisi. */
+var pendingWaAction = null;
+function openQuickForm(action){
+  pendingWaAction = action;
+  var c = currentCustomer();
+  var qn = document.getElementById("qNama"), qw = document.getElementById("qWa");
+  if(c.nama && !qn.value.trim()) qn.value = c.nama;
+  if(c.wa && !qw.value.trim()) qw.value = c.wa;
+  var notice = document.getElementById("quickNotice");
+  notice.className = "form-notice"; notice.textContent = "";
+  document.getElementById("quickOverlay").classList.add("open");
+  setTimeout(function(){ (qn.value.trim() ? qw : qn).focus(); }, 60);
+}
+function closeQuickForm(){
+  document.getElementById("quickOverlay").classList.remove("open");
+  pendingWaAction = null;
+}
+function finishPendingWa(){
+  var action = pendingWaAction;
+  closeQuickForm();
+  if(!action) return;
+  if(action.source) action.source.dataset.recorded = "1";
+  window.open(action.url, "_blank", "noopener");
+}
+/* Dipakai tombol katalog/sparepart/chatbox sebelum membuka WhatsApp.
+   Mengembalikan true bila klik ditahan untuk formulir singkat. */
+function handleWaAction(e, action){
+  if(currentCustomer().known){
+    recordToAdmin(action.kategori, action.produk, action.detail);
+    return false;
+  }
+  if(customerSkipped) return false;
+  e.preventDefault();
+  openQuickForm(action);
+  return true;
+}
+document.getElementById("quickForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var nama = document.getElementById("qNama").value.trim();
+  var wa = document.getElementById("qWa").value.trim();
+  var notice = document.getElementById("quickNotice");
+  if(!nama || !isValidWa(wa)){
+    notice.className = "form-notice show err";
+    notice.textContent = !nama
+      ? "Mohon isi nama Anda dulu ya."
+      : "Nomor WhatsApp-nya belum tepat — contoh: 0812-3456-7890.";
+    document.getElementById(!nama ? "qNama" : "qWa").focus();
+    return;
+  }
+  rememberCustomer(nama, wa);
+  if(pendingWaAction){
+    recordToAdmin(pendingWaAction.kategori, pendingWaAction.produk, pendingWaAction.detail);
+  }
+  finishPendingWa();
+});
+document.getElementById("quickSkip").addEventListener("click", function(){
+  customerSkipped = true;
+  finishPendingWa();
+});
+document.getElementById("quickClose").addEventListener("click", closeQuickForm);
+document.getElementById("quickOverlay").addEventListener("click", function(e){
+  if(e.target === this) closeQuickForm();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && pendingWaAction) closeQuickForm();
+});
+/* panel sparepart: catat kategori Sparepart */
+document.getElementById("sparepartWaBtn").addEventListener("click", function(e){
+  if(this.dataset.recorded) return;
+  var held = handleWaAction(e, {url:this.href, source:this, kategori:"Sparepart",
+    produk:"Tanya stok sparepart",
+    detail:"Dari panel sparepart website (komputer/laptop, printer, HP, CCTV)"});
+  if(!held) this.dataset.recorded = "1";
+});
+
 /* status buka/tutup (WIB) */
 function jakartaHour(){
   try{
@@ -642,19 +814,51 @@ function isOpen(){ var h = jakartaHour(); return h>=8 && h<17; }
   document.getElementById("year").textContent = new Date().getFullYear();
 })();
 
-/* form konsultasi -> WhatsApp */
+/* form konsultasi -> tercatat ke admin terkategori + lanjut WhatsApp */
+var lastConsultSubmit = 0;
 document.getElementById("consultForm").addEventListener("submit", function(e){
   e.preventDefault();
+  var now = Date.now();
+  if(now - lastConsultSubmit < 3000) return; /* cegah kirim ganda */
   var nama = document.getElementById("fNama").value.trim();
-  var kebutuhan = document.getElementById("fKebutuhan").value;
+  var wa = document.getElementById("fWa").value.trim();
+  var select = document.getElementById("fKebutuhan");
+  var kebutuhan = select.value;
+  var kategori = select.options[select.selectedIndex].getAttribute("data-kategori") || "Lainnya";
   var unit = document.getElementById("fUnit").value.trim();
   var keluhan = document.getElementById("fKeluhan").value.trim();
-  var lines = ["Halo SinergiIT, saya mau konsultasi."];
-  if(nama) lines.push("Nama: " + nama);
-  lines.push("Kebutuhan: " + kebutuhan);
+  var notice = document.getElementById("formNotice");
+  if(!nama || !isValidWa(wa)){
+    notice.className = "form-notice show err";
+    notice.textContent = !nama
+      ? "Mohon isi nama Anda dulu ya, agar admin mudah menindaklanjuti."
+      : "Nomor WhatsApp-nya belum tepat — contoh: 0812-3456-7890.";
+    document.getElementById(!nama ? "fNama" : "fWa").focus();
+    return;
+  }
+  lastConsultSubmit = now;
+  rememberCustomer(nama, wa);
+  var detailParts = ["Kebutuhan: " + kebutuhan];
+  if(keluhan) detailParts.push(keluhan);
+  detailParts.push("(via formulir website)");
+  /* kirim ke admin dan buka WhatsApp bersamaan agar tidak terhalang popup blocker */
+  var sent = recordToAdmin(kategori, unit || kebutuhan, detailParts.join(" · "));
+  var lines = ["Halo SinergiIT, saya mau konsultasi.",
+    "Nama: " + nama,
+    "No WhatsApp: " + normalizeWa(wa),
+    "Kebutuhan: " + kebutuhan];
   if(unit) lines.push("Perangkat: " + unit);
   if(keluhan) lines.push("Keterangan: " + keluhan);
+  lines.push("Data saya sudah terkirim ke admin lewat formulir website.");
   window.open(waLink(lines.join("\n")), "_blank", "noopener");
+  notice.className = "form-notice show ok";
+  notice.textContent = "Mengirim data ke admin SinergiIT…";
+  sent.then(function(ok){
+    notice.className = "form-notice show " + (ok ? "ok" : "err");
+    notice.textContent = ok
+      ? "✓ Data terkirim ke admin SinergiIT (kategori: " + kategori + "). Silakan lanjutkan chat WhatsApp yang baru terbuka."
+      : "Data belum berhasil tercatat otomatis — tidak apa-apa, sampaikan kebutuhan Anda lewat WhatsApp yang baru terbuka.";
+  });
 });
 
 /* ---------- KATALOG PRODUK (contoh) ----------
@@ -810,6 +1014,15 @@ function rupiah(n){ return "Rp" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, 
     btn.href = waLink("Halo SinergiIT, saya lihat katalog di website dan mau tanya stok produk ini untuk pembelian tatap muka:\n" +
       p[1] + "\nHarga contoh di katalog: " + rupiah(p[3]) + "\nMohon info stok, harga terbaru, dan jadwal bertemu. Terima kasih.");
     btn.textContent = "Tanya Stok via WhatsApp";
+    /* catat kategori Pembelian ke admin bila nama & nomor pelanggan tersedia */
+    btn.addEventListener("click", function(e){
+      if(btn.dataset.recorded) return;
+      var held = handleWaAction(e, {url:btn.href, source:btn, kategori:"Pembelian",
+        produk:p[1],
+        detail:"Tanya stok dari katalog (" + catName(p[0]) + ") · Harga contoh " +
+               rupiah(p[3]) + " · pembelian tatap muka"});
+      if(!held) btn.dataset.recorded = "1";
+    });
     bodyEl.appendChild(cat); bodyEl.appendChild(title); bodyEl.appendChild(spec);
     bodyEl.appendChild(price); bodyEl.appendChild(btn);
     card.appendChild(bodyEl);
@@ -1161,7 +1374,8 @@ function complaintAnswer(ctx, device, symptom, priceAsked){
     /* kombinasi di luar basis: arahkan dengan konteks yang sudah diketahui */
     ctx.pendingOptions = null;
     return {text:"Baik, keluhan **" + DEVICE_LABEL[device].toLowerCase() + "** Anda saya catat. Untuk diagnosa awal yang tepat, admin perlu tahu merek & tipe perangkat serta gejalanya lebih detail.\n\nSebutkan merek & tipenya di sini, atau langsung lanjut ke WhatsApp — keluhan Anda sudah saya siapkan di pesannya.",
-      wa:buildWa(ctx), chips:CHIPS_AFTER};
+      wa:buildWa(ctx), chips:CHIPS_AFTER,
+      record:{kategori:deviceCategory(device), produk:DEVICE_LABEL[device]}};
   }
   ctx.topic = key;
   ctx.pendingOptions = kb.opsi;
@@ -1181,6 +1395,7 @@ function complaintAnswer(ctx, device, symptom, priceAsked){
   lines.push("");
   lines.push(kb.tanya + " Pilih jawaban di bawah, atau ketik merek & tipe perangkat Anda.");
   return {text:lines.join("\n"), wa:buildWa(ctx),
+    record:{kategori:deviceCategory(device), produk:kb.judul},
     chips:kb.opsi.map(function(o){return o.label;}).concat(["Keluhan lain"])};
 }
 
@@ -1197,7 +1412,8 @@ function infoAnswer(kind, ctx, openNow, raw){
         wa:null, chips:CHIPS_HOME};
     case "sparepart":
       return {text:"Ya, kami **jual sparepart** juga:\n• **Komputer/laptop** — layar, baterai, keyboard, charger, SSD, RAM\n• **Printer** — print head, roller, tinta, sparepart mekanik\n• **HP** — LCD, baterai, konektor cas\n• **CCTV** — kamera, DVR/NVR, adaptor, kabel\n\nSebutkan merek & tipe perangkatnya agar sparepart-nya tepat. Pembelian dilakukan **tatap muka**: cek barang langsung, baru bayar saat serah terima. Mau sekalian dipasangkan teknisi kami juga bisa.",
-        wa:"Halo SinergiIT, saya mau tanya stok dan harga sparepart. Perangkat saya (merek/tipe) dan sparepart yang dicari: ", chips:CHIPS_AFTER};
+        wa:"Halo SinergiIT, saya mau tanya stok dan harga sparepart. Perangkat saya (merek/tipe) dan sparepart yang dicari: ",
+        record:{kategori:"Sparepart", produk:"Tanya stok sparepart"}, chips:CHIPS_AFTER};
     case "harga":
       return {text:"Biaya servis tergantung jenis kerusakan dan sparepart yang dibutuhkan, jadi estimasinya disampaikan setelah gejalanya diketahui. Untuk jual beli, harga mengikuti stok dan spesifikasi unit.\n\nCeritakan keluhannya di sini (misalnya “layar HP retak”), nanti saya bantu analisa awal — atau langsung tanyakan estimasinya ke admin.",
         wa:buildWa(ctx,"saya mau tanya estimasi harga/biaya. Perangkat dan keluhan saya: "), chips:CHIPS_HOME};
@@ -1229,11 +1445,13 @@ function infoAnswer(kind, ctx, openNow, raw){
       ctx.complaint = ctx.complaint || raw;
       return {text:"Kami melayani **jual beli komputer & laptop** beserta aksesorisnya. Di website ini ada **katalog produk per kategori** — Laptop, Komputer & Monitor, Komponen & Upgrade, Aksesoris, serta Printer & Jaringan — lengkap dengan contoh harga; stok dan harga terbaru dikonfirmasi lewat WhatsApp.\n\n**Proses pembelian dilakukan tatap muka:** sepakati waktu dan tempat bertemu lewat chat, cek unitnya langsung, baru bayar saat serah terima.\n\nPerangkatnya mau dipakai untuk apa — kerja, sekolah, desain, atau gaming? Dan perkiraan anggarannya berapa?",
         wa:"Halo SinergiIT, saya mau tanya stok dan harga produk di katalog untuk pembelian tatap muka. Kebutuhan dan anggaran saya: ",
+        record:{kategori:"Pembelian", produk:"Tanya stok produk katalog"},
         chips:["Untuk kerja / sekolah","Untuk desain / gaming","Jual / tukar tambah laptop lama","Keluhan lain"]};
     case "jual":
       ctx.complaint = ctx.complaint || raw;
       return {text:"Bisa, kami melayani **jual dan tukar tambah** laptop/komputer lama. Kirim foto, merek, tipe, dan kondisi perangkat Anda lewat WhatsApp, kami bantu nilai dan tawarkan harga atau opsi tukar tambahnya.\n\nSebutkan dulu merek & tipenya di sini juga boleh.",
         wa:"Halo SinergiIT, saya mau jual / tukar tambah perangkat lama. Merek, tipe, dan kondisinya: ",
+        record:{kategori:"Lainnya", produk:"Jual / tukar tambah perangkat lama"},
         chips:["Mau beli laptop","Harga servis berapa?","Keluhan lain"]};
     case "terimakasih":
       return {text:"Sama-sama! Kalau nanti ada keluhan atau kebutuhan perangkat lagi, jangan ragu chat kami di " + WA_NUMBER + " (08.00–17.00 WIB).",
@@ -1283,7 +1501,8 @@ function respondChat(raw, ctx, openNow){
   if(t.trim()==="untuk kerja sekolah" || t.trim()==="untuk desain gaming"){
     ctx.detail = text;
     return {text:"Siap, kebutuhan **" + text.toLowerCase() + "** saya catat. Admin akan bantu pilihkan unit yang sesuai stok dan anggaran Anda — sebutkan perkiraan anggarannya di WhatsApp agar rekomendasinya tepat.",
-      wa:"Halo SinergiIT, saya mau beli laptop/komputer " + text.toLowerCase() + ". Perkiraan anggaran saya: ", chips:CHIPS_AFTER};
+      wa:"Halo SinergiIT, saya mau beli laptop/komputer " + text.toLowerCase() + ". Perkiraan anggaran saya: ",
+      record:{kategori:"Pembelian", produk:"Beli laptop/komputer " + text.toLowerCase()}, chips:CHIPS_AFTER};
   }
   if(t.trim()==="keluhan lain"){
     ctx.pendingOptions = null; ctx.pendingQuestion = ""; ctx.pendingSymptom = null;
@@ -1385,7 +1604,7 @@ function respondChat(raw, ctx, openNow){
 /* === AKHIR MESIN CHAT === */
 
 /* ---------- tampilan chatbox ---------- */
-function addMsg(text, who, waText){
+function addMsg(text, who, waText, record){
   var d = document.createElement("div");
   d.className = "msg " + who;
   /* dukung **tebal** dengan aman (tanpa innerHTML dari teks pengguna) */
@@ -1403,6 +1622,21 @@ function addMsg(text, who, waText){
     a.className = "wa-link"; a.target = "_blank"; a.rel = "noopener";
     a.href = waLink(waText);
     a.textContent = "Lanjut ke WhatsApp →";
+    /* catat keluhan terkategori ke admin bila nama & nomor pelanggan tersedia */
+    a.addEventListener("click", function(e){
+      if(a.dataset.recorded) return;
+      var rec = record || {};
+      var parts = [];
+      if(chatCtx.complaint) parts.push("Keluhan: " + chatCtx.complaint);
+      if(chatCtx.unit) parts.push("Perangkat: " + chatCtx.unit);
+      if(chatCtx.detail) parts.push("Keterangan: " + chatCtx.detail);
+      parts.push("(via chatbox website)");
+      var held = handleWaAction(e, {url:a.href, source:a,
+        kategori:rec.kategori || deviceCategory(chatCtx.device),
+        produk:rec.produk || chatCtx.complaint || "Pertanyaan via chatbox",
+        detail:parts.join(" · ")});
+      if(!held) a.dataset.recorded = "1";
+    });
     d.appendChild(document.createElement("br"));
     d.appendChild(a);
   }
@@ -1450,7 +1684,7 @@ function ask(q){
     typing.remove();
     var r = respondChat(q, chatCtx, isOpen());
     if(r){
-      addMsg(r.text, "bot", r.wa);
+      addMsg(r.text, "bot", r.wa, r.record);
       renderChips(r.chips);
     }
   }, 650);
