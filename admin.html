@@ -434,6 +434,92 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .toast.ok{background:var(--green)}
   .toast.err{background:var(--red)}
+
+  /* ---------- Tab menu admin ---------- */
+  .admin-tabs{
+    display:flex;gap:8px;margin-bottom:18px;padding:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-sm);
+  }
+  .admin-tab{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:11px 14px;border:0;border-radius:10px;background:transparent;
+    font-size:15px;font-weight:800;color:var(--muted);
+  }
+  .admin-tab.active{background:linear-gradient(150deg,var(--navy-3),var(--blue));color:#fff;box-shadow:0 6px 16px rgba(14,68,124,.28)}
+  .tab-badge{
+    min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+    background:var(--red);color:#fff;font-size:12.5px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .admin-tab.active .tab-badge{background:#fff;color:var(--red)}
+
+  /* ---------- Servis masuk ---------- */
+  .stats-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:760px){.stats-4{grid-template-columns:repeat(2,1fr)}}
+  .stat-btn{font:inherit;text-align:left;width:100%}
+  .stat-btn:hover{border-color:#b9cfe4}
+  .stat-icon.amber{background:var(--amber-soft);color:var(--amber)}
+  .stat-icon.blue{background:var(--blue-soft);color:var(--blue)}
+  .stat-icon.grey{background:#eef1f5;color:var(--muted)}
+  .servis-updated{font-size:12.5px;color:var(--muted);font-weight:600;margin:-6px 2px 12px}
+  .servis-list{display:flex;flex-direction:column;gap:12px}
+  @media(min-width:1024px){.servis-list{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+  .servis-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);padding:16px;
+  }
+  .servis-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .servis-name{font-size:17px;font-weight:800;line-height:1.35;flex:1;min-width:140px;overflow-wrap:anywhere}
+  .status-badge{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;letter-spacing:.02em;flex:0 0 auto}
+  .status-baru{background:var(--amber-soft);color:var(--amber)}
+  .status-diproses{background:var(--blue-soft);color:var(--navy-3)}
+  .status-selesai{background:var(--green-soft);color:var(--green)}
+  .status-batal{background:var(--red-soft);color:var(--red)}
+  .servis-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
+  .kode-chip{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;font-weight:700;background:var(--navy);color:#fff;
+    padding:5px 10px;border-radius:8px;letter-spacing:.03em;overflow-wrap:anywhere;
+  }
+  .copy-kode{
+    min-height:32px;padding:5px 11px;border-radius:8px;border:1.5px solid var(--line);
+    background:#fff;color:var(--navy-3);font-size:12.5px;font-weight:800;
+  }
+  .copy-kode:hover{background:var(--blue-soft)}
+  .servis-wa-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .servis-wa-num{font-size:14.5px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+  .btn-wa{
+    display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 15px;
+    border-radius:11px;background:#128c4b;color:#fff;font-weight:800;font-size:14px;text-decoration:none;
+  }
+  .btn-wa:hover{background:#0e7a3f}
+  .servis-block{margin-top:12px}
+  .servis-block .sb-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+  .servis-block .sb-text{font-size:14.5px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+  .servis-block .sb-strong{font-weight:800}
+  .servis-edit{
+    margin-top:15px;padding-top:15px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .servis-edit .field{margin-bottom:0}
+  .servis-edit textarea{min-height:62px}
+  .preset-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .preset-chip{
+    min-height:34px;padding:6px 12px;border-radius:999px;border:1.5px dashed #b9cfe4;
+    background:#f7fbff;color:var(--navy-3);font-size:12.5px;font-weight:700;
+  }
+  .preset-chip:hover{background:var(--blue-soft)}
+  .servis-save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .servis-save-row .btn{flex:1;min-width:170px}
+  .dirty-tag{font-size:12.5px;font-weight:800;color:var(--amber)}
+  .servis-notice{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--amber-soft);border:1px solid #ecd9a0;color:#6d4d00;
+    border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.5;margin-bottom:12px;
+  }
+  .servis-notice span{flex:1;min-width:180px}
+  .servis-notice .btn{min-height:40px;padding:8px 14px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -450,8 +536,8 @@
         <div class="brand-sub">JUAL BELI &amp; SERVIS</div>
       </div>
     </div>
-    <h1 class="login-title">Admin Katalog</h1>
-    <p class="login-desc">Masuk untuk mengelola produk katalog website Sinergi: tambah, ubah harga &amp; stok, tampilkan atau sembunyikan produk.</p>
+    <h1 class="login-title">Admin Sinergi</h1>
+    <p class="login-desc">Masuk untuk mengelola katalog produk website Sinergi dan mengupdate status servis yang masuk agar bisa dipantau pelanggan.</p>
 
     <div id="loginAlert" class="alert alert-error" role="alert"></div>
 
@@ -487,7 +573,7 @@
       </div>
       <div class="topbar-title">
         <div class="t1">SINERGI</div>
-        <div class="t2">Admin Katalog Produk</div>
+        <div class="t2">Admin Katalog &amp; Servis</div>
       </div>
       <span class="user-chip">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -504,9 +590,22 @@
     <nav class="crumb" aria-label="Breadcrumb">
       <span>Beranda Admin</span>
       <span aria-hidden="true">›</span>
-      <b>Katalog Produk</b>
+      <b id="crumbCurrent">Katalog Produk</b>
     </nav>
 
+    <nav class="admin-tabs" aria-label="Menu admin">
+      <button type="button" class="admin-tab active" id="tabKatalog" aria-selected="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+        Katalog Produk
+      </button>
+      <button type="button" class="admin-tab" id="tabServis" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
+        Servis Masuk
+        <span class="tab-badge hidden" id="servisBaruBadge" aria-label="jumlah servis baru">0</span>
+      </button>
+    </nav>
+
+    <section id="viewKatalog">
     <div class="page-head">
       <div>
         <h1>Katalog Produk</h1>
@@ -574,6 +673,69 @@
 
     <p class="result-count" id="resultCount"></p>
     <div id="listArea"></div>
+    </section>
+
+    <section id="viewServis" class="hidden">
+    <div class="page-head">
+      <div>
+        <h1>Servis Masuk</h1>
+        <p>Update status dan keterangan di sini — pelanggan langsung melihatnya di tracking website memakai kode tracking dan nomor WhatsApp-nya.</p>
+      </div>
+      <div class="spacer"></div>
+      <div class="head-actions">
+        <button type="button" class="btn btn-ghost" id="servisRefreshBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Muat Ulang
+        </button>
+      </div>
+    </div>
+
+    <section class="stats stats-4" aria-label="Ringkasan status servis">
+      <button type="button" class="stat stat-btn" data-stat-filter="Baru" aria-label="Saring status Baru">
+        <div class="stat-icon amber" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <div><div class="stat-num" id="statServisBaru">–</div><div class="stat-label">Baru</div></div>
+      </button>
+      <button type="button" class="stat stat-btn" data-stat-filter="Diproses" aria-label="Saring status Diproses">
+        <div class="stat-icon blue" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></div>
+        <div><div class="stat-num" id="statServisDiproses">–</div><div class="stat-label">Diproses</div></div>
+      </button>
+      <button type="button" class="stat stat-btn" data-stat-filter="Selesai" aria-label="Saring status Selesai">
+        <div class="stat-icon green" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="stat-num" id="statServisSelesai">–</div><div class="stat-label">Selesai</div></div>
+      </button>
+      <button type="button" class="stat stat-btn" data-stat-filter="Batal" aria-label="Saring status Batal">
+        <div class="stat-icon grey" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></div>
+        <div><div class="stat-num" id="statServisBatal">–</div><div class="stat-label">Batal</div></div>
+      </button>
+    </section>
+
+    <section class="panel toolbar" aria-label="Cari dan saring servis masuk">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <span class="lead-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+          <input type="search" id="servisSearch" placeholder="Cari nama, kode tracking, keluhan…" autocomplete="off" aria-label="Cari servis masuk" />
+        </div>
+        <select id="servisKategoriFilter" class="filter-select" aria-label="Filter kategori servis">
+          <option value="">Semua Kategori</option>
+        </select>
+      </div>
+      <div class="chips" role="group" aria-label="Filter status servis">
+        <button type="button" class="chip active" data-schip="">Semua</button>
+        <button type="button" class="chip" data-schip="Baru">Baru</button>
+        <button type="button" class="chip" data-schip="Diproses">Diproses</button>
+        <button type="button" class="chip" data-schip="Selesai">Selesai</button>
+        <button type="button" class="chip" data-schip="Batal">Batal</button>
+      </div>
+    </section>
+
+    <p class="result-count" id="servisResultCount"></p>
+    <p class="servis-updated" id="servisUpdated"></p>
+    <div class="servis-notice hidden" id="servisNotice">
+      <span>Ada data servis terbaru, tetapi belum ditampilkan agar isian yang sedang Anda edit tidak hilang.</span>
+      <button type="button" class="btn btn-ghost" id="servisApplyBtn">Tampilkan Sekarang</button>
+    </div>
+    <div id="servisListArea"></div>
+    </section>
   </main>
 
   <button type="button" class="fab" id="fabAdd">
@@ -894,12 +1056,22 @@
     $("loginView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("userChipName").textContent = creds.username;
+    switchTab("katalog");
     loadProducts();
+    loadServis({ silent: true });
+    startServisAutoRefresh();
   }
 
   function logout(silent){
     creds = null;
     products = [];
+    stopServisAutoRefresh();
+    servisItems = [];
+    servisDrafts = {};
+    servisPending = null;
+    servisLoaded = false;
+    updateServisBadge();
+    switchTab("katalog");
     try { sessionStorage.removeItem(SS_USER); sessionStorage.removeItem(SS_PASS); } catch(e){}
     $("appView").classList.add("hidden");
     $("loginView").classList.remove("hidden");
@@ -1950,6 +2122,423 @@
   $("dropZone").addEventListener("drop", function(ev){
     var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     handleImportFile(f);
+  });
+
+  /* ---------- Servis masuk & tracking status ---------- */
+  var TRACKING_API_URL = "https://script.google.com/macros/s/AKfycbyITbkc9HYc2Kf3xHXFbGrTGxFSYS_CeYPxa9LfHsKWxednxcfzzdiPkGAXzLpvE8Rp/exec";
+  var SERVIS_STATUSES = ["Baru", "Diproses", "Selesai", "Batal"];
+  var servisItems = [];
+  var servisDrafts = {};       // row -> isian belum tersimpan (aman dari muat ulang otomatis)
+  var servisPending = null;    // data terbaru yang ditahan saat admin sedang mengedit
+  var servisLoaded = false;
+  var servisLoading = false;
+  var servisSaving = {};       // row -> true saat menyimpan
+  var servisStatusFilter = "";
+  var servisTimer = null;
+  var activeTab = "katalog";
+
+  function trackingApi(action, extra, timeoutMs){
+    var payload = { action: action, username: creds.username, password: creds.password };
+    if (extra) { for (var k in extra) payload[k] = extra[k]; }
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 30000) : null;
+    return fetch(TRACKING_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if (timer) clearTimeout(timer);
+      return res.text();
+    }).then(function(text){
+      var data;
+      try { data = JSON.parse(text); }
+      catch(e){ throw new Error("Server tracking memberi jawaban yang tidak terbaca. Coba lagi sebentar lagi."); }
+      if (!data || data.ok !== true) {
+        throw new Error((data && data.error) ? data.error : "Permintaan gagal. Coba lagi.");
+      }
+      return data;
+    }).catch(function(err){
+      if (timer) clearTimeout(timer);
+      if (err && err.name === "AbortError") throw new Error("Koneksi terlalu lama. Periksa internet lalu coba lagi.");
+      if (err instanceof TypeError) throw new Error("Tidak bisa terhubung ke server tracking. Periksa koneksi internet Anda.");
+      throw err;
+    });
+  }
+
+  function switchTab(name){
+    activeTab = name;
+    var isServis = name === "servis";
+    $("viewKatalog").classList.toggle("hidden", isServis);
+    $("viewServis").classList.toggle("hidden", !isServis);
+    $("tabKatalog").classList.toggle("active", !isServis);
+    $("tabServis").classList.toggle("active", isServis);
+    $("tabKatalog").setAttribute("aria-selected", String(!isServis));
+    $("tabServis").setAttribute("aria-selected", String(isServis));
+    $("crumbCurrent").textContent = isServis ? "Servis Masuk" : "Katalog Produk";
+    $("fabAdd").classList.toggle("hidden", isServis);
+    if (isServis && creds) loadServis({ silent: true, auto: true });
+  }
+  $("tabKatalog").addEventListener("click", function(){ switchTab("katalog"); });
+  $("tabServis").addEventListener("click", function(){ switchTab("servis"); });
+
+  function canonStatus(v){
+    var s = String(v == null ? "" : v).trim();
+    for (var i = 0; i < SERVIS_STATUSES.length; i++) {
+      if (SERVIS_STATUSES[i].toLowerCase() === s.toLowerCase()) return SERVIS_STATUSES[i];
+    }
+    return s || "Baru";
+  }
+  function statusClass(s){
+    return "status-" + canonStatus(s).toLowerCase().replace(/[^a-z]/g, "");
+  }
+  function formatTanggal(v){
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "-";
+    var d = new Date(s.replace(" ", "T"));
+    if (isNaN(d.getTime())) d = new Date(s);
+    if (isNaN(d.getTime())) return s;
+    var tgl = d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    var jam = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+    return tgl + " • " + jam + " WIB";
+  }
+  function waLink(item){
+    var digits = String(item.wa || "").replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.charAt(0) === "0") digits = "62" + digits.slice(1);
+    else if (digits.charAt(0) === "8") digits = "62" + digits;
+    var status = canonStatus(item.status);
+    var text = "Halo " + (item.nama || "Bapak/Ibu") + ", ini Sinergi. " +
+      "Status servis Anda" + (item.kode_tracking ? " (kode tracking " + item.kode_tracking + ")" : "") +
+      " saat ini: " + status + "." +
+      (item.keterangan_status ? " " + item.keterangan_status : "");
+    return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  }
+
+  function countStatus(list, status){
+    return list.filter(function(it){ return canonStatus(it.status) === status; }).length;
+  }
+  function updateServisBadge(list){
+    var n = countStatus(list || servisItems, "Baru");
+    var badge = $("servisBaruBadge");
+    badge.textContent = String(n);
+    badge.classList.toggle("hidden", n === 0);
+  }
+  function renderServisStats(){
+    $("statServisBaru").textContent = String(countStatus(servisItems, "Baru"));
+    $("statServisDiproses").textContent = String(countStatus(servisItems, "Diproses"));
+    $("statServisSelesai").textContent = String(countStatus(servisItems, "Selesai"));
+    $("statServisBatal").textContent = String(countStatus(servisItems, "Batal"));
+    updateServisBadge();
+  }
+  function renderServisKategoriOptions(){
+    var sel = $("servisKategoriFilter");
+    var current = sel.value;
+    var seen = {};
+    var cats = [];
+    servisItems.forEach(function(it){
+      var c = String(it.kategori || "").trim();
+      if (c && !seen[c]) { seen[c] = true; cats.push(c); }
+    });
+    cats.sort();
+    sel.innerHTML = '<option value="">Semua Kategori</option>' + cats.map(function(c){
+      return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+    }).join("");
+    sel.value = seen[current] ? current : "";
+  }
+
+  function servisDraftFor(item){
+    var d = servisDrafts[item.row];
+    return {
+      status: d ? d.status : canonStatus(item.status),
+      keterangan_status: d ? d.keterangan_status : String(item.keterangan_status || ""),
+      catatan_admin: d ? d.catatan_admin : String(item.catatan_admin || "")
+    };
+  }
+  function isServisDirty(row){ return !!servisDrafts[row]; }
+  function anyServisDirty(){
+    for (var k in servisDrafts) return true;
+    return false;
+  }
+
+  function filteredServis(){
+    var q = $("servisSearch").value.trim().toLowerCase();
+    var kat = $("servisKategoriFilter").value;
+    return servisItems.filter(function(it){
+      if (kat && String(it.kategori || "") !== kat) return false;
+      if (servisStatusFilter && canonStatus(it.status) !== servisStatusFilter) return false;
+      if (q) {
+        var hay = [it.nama, it.wa, it.produk_keluhan, it.detail, it.kode_tracking, it.kategori, it.keterangan_status]
+          .join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function servisCard(item){
+    var draft = servisDraftFor(item);
+    var status = canonStatus(item.status);
+    var rowId = esc(item.row);
+    var link = waLink(item);
+    var opts = SERVIS_STATUSES.slice();
+    if (opts.indexOf(draft.status) === -1) opts.unshift(draft.status);
+    var options = opts.map(function(s){
+      return '<option value="' + esc(s) + '"' + (s === draft.status ? " selected" : "") + '>' + esc(s) + '</option>';
+    }).join("");
+    var presets = ["Sedang dicek teknisi", "Sedang dikerjakan", "Menunggu sparepart", "Selesai, siap diambil"];
+    return '' +
+    '<article class="servis-card" data-row="' + rowId + '">' +
+      '<div class="servis-head">' +
+        '<div class="servis-name">' + esc(item.nama || "(tanpa nama)") + '</div>' +
+        '<span class="status-badge ' + statusClass(status) + '">' + esc(status) + '</span>' +
+      '</div>' +
+      '<div class="servis-meta">' +
+        '<span class="tag tag-cat">' + esc(formatTanggal(item.tanggal)) + '</span>' +
+        (item.kategori ? '<span class="tag tag-cat">' + esc(item.kategori) + '</span>' : '') +
+        (item.kode_tracking ? '<span class="kode-chip">' + esc(item.kode_tracking) + '</span>' +
+          '<button type="button" class="copy-kode" data-copy-kode="' + esc(item.kode_tracking) + '">Salin Kode</button>' : '') +
+      '</div>' +
+      '<div class="servis-wa-row">' +
+        '<span class="servis-wa-num">' + esc(item.wa || "-") + '</span>' +
+        (link ? '<a class="btn-wa" href="' + esc(link) + '" target="_blank" rel="noopener">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
+          'Chat WhatsApp</a>' : '') +
+      '</div>' +
+      (item.produk_keluhan ? '<div class="servis-block"><div class="sb-label">Produk / Keluhan</div>' +
+        '<div class="sb-text sb-strong">' + esc(item.produk_keluhan) + '</div></div>' : '') +
+      (item.detail ? '<div class="servis-block"><div class="sb-label">Detail</div>' +
+        '<div class="sb-text">' + esc(item.detail) + '</div></div>' : '') +
+      '<div class="servis-block"><div class="sb-label">Keterangan Status Sekarang</div>' +
+        '<div class="sb-text">' + esc(item.keterangan_status || "Belum ada keterangan untuk pelanggan.") + '</div></div>' +
+      '<div class="servis-edit">' +
+        '<div class="field">' +
+          '<label for="servis-status-' + rowId + '">Ubah Status</label>' +
+          '<select id="servis-status-' + rowId + '" data-field="status">' + options + '</select>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="servis-ket-' + rowId + '">Keterangan Status (dilihat pelanggan)</label>' +
+          '<textarea id="servis-ket-' + rowId + '" data-field="keterangan_status" placeholder="mis. Sedang dicek teknisi, menunggu sparepart, selesai siap diambil">' + esc(draft.keterangan_status) + '</textarea>' +
+          '<div class="preset-chips">' + presets.map(function(p){
+            return '<button type="button" class="preset-chip" data-preset="' + esc(p) + '">' + esc(p) + '</button>';
+          }).join("") + '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="servis-cat-' + rowId + '">Catatan Admin (internal)</label>' +
+          '<textarea id="servis-cat-' + rowId + '" data-field="catatan_admin" placeholder="Catatan khusus admin/teknisi, tidak tampil ke pelanggan">' + esc(draft.catatan_admin) + '</textarea>' +
+        '</div>' +
+        '<div class="servis-save-row">' +
+          '<button type="button" class="btn btn-primary" data-save-servis="' + rowId + '"' +
+            (servisSaving[item.row] ? " disabled" : "") + '>' +
+            (servisSaving[item.row] ? '<span class="spinner"></span> Menyimpan…' : "Simpan Status") +
+          '</button>' +
+          '<span class="dirty-tag' + (isServisDirty(item.row) ? "" : " hidden") + '" data-dirty-tag>Belum disimpan</span>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderServisList(){
+    var list = filteredServis();
+    $("servisResultCount").textContent = servisLoaded
+      ? "Menampilkan " + list.length + " dari " + servisItems.length + " servis masuk"
+      : "";
+    if (!servisItems.length) {
+      $("servisListArea").innerHTML =
+        '<div class="panel empty"><div class="e-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></div>' +
+        '<h3>Belum ada servis masuk</h3><p>Order dan servis yang masuk lewat website akan muncul di sini, terbaru di paling atas.</p></div>';
+      return;
+    }
+    if (!list.length) {
+      $("servisListArea").innerHTML =
+        '<div class="panel empty"><h3>Tidak ada yang cocok</h3><p>Coba ubah kata pencarian, kategori, atau filter statusnya.</p></div>';
+      return;
+    }
+    $("servisListArea").innerHTML = '<div class="servis-list">' + list.map(servisCard).join("") + '</div>';
+  }
+  function renderServisAll(){
+    renderServisStats();
+    renderServisKategoriOptions();
+    renderServisList();
+  }
+  function setServisUpdated(){
+    var now = new Date();
+    var jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/\./g, ":");
+    $("servisUpdated").textContent = "Terakhir diperbarui " + jam + " WIB • daftar diperbarui otomatis tiap 30 detik";
+  }
+  function applyServisData(data){
+    servisItems = data;
+    servisLoaded = true;
+    servisPending = null;
+    $("servisNotice").classList.add("hidden");
+    renderServisAll();
+    setServisUpdated();
+  }
+
+  function loadServis(opts){
+    opts = opts || {};
+    if (!creds || servisLoading) return Promise.resolve();
+    servisLoading = true;
+    if (!servisLoaded && !opts.silent) {
+      $("servisListArea").innerHTML =
+        '<div class="panel loading-box"><div class="spinner dark"></div>Memuat servis masuk…</div>';
+    }
+    return trackingApi("admin_list").then(function(data){
+      servisLoading = false;
+      var list = Array.isArray(data.data) ? data.data : [];
+      var focusInside = $("servisListArea").contains(document.activeElement);
+      if (opts.auto && servisLoaded && (focusInside || anyServisDirty())) {
+        servisPending = list;
+        updateServisBadge(list);
+        $("servisNotice").classList.remove("hidden");
+        return;
+      }
+      applyServisData(list);
+      if (opts.manual) toast("Daftar servis masuk diperbarui.", true);
+    }).catch(function(err){
+      servisLoading = false;
+      if (!servisLoaded) {
+        $("servisListArea").innerHTML =
+          '<div class="panel empty"><h3>Gagal memuat servis masuk</h3><p>' + esc(err.message) + '</p>' +
+          '<button type="button" class="btn btn-primary" id="retryServis">Coba Lagi</button></div>';
+        var r = $("retryServis");
+        if (r) r.addEventListener("click", function(){ loadServis({ manual: true }); });
+      }
+      if (opts.manual) toast("Gagal memuat servis masuk: " + err.message, false);
+    });
+  }
+  function startServisAutoRefresh(){
+    stopServisAutoRefresh();
+    servisTimer = setInterval(function(){
+      if (!creds || document.hidden) return;
+      loadServis({ silent: true, auto: true });
+    }, 30000);
+  }
+  function stopServisAutoRefresh(){
+    if (servisTimer) { clearInterval(servisTimer); servisTimer = null; }
+  }
+
+  $("servisRefreshBtn").addEventListener("click", function(){ loadServis({ manual: true }); });
+  $("servisApplyBtn").addEventListener("click", function(){
+    if (servisPending) applyServisData(servisPending);
+    else loadServis({ manual: true });
+  });
+  $("servisSearch").addEventListener("input", renderServisList);
+  $("servisKategoriFilter").addEventListener("change", renderServisList);
+  function setServisStatusFilter(status){
+    servisStatusFilter = status;
+    var chips = document.querySelectorAll("[data-schip]");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("active", chips[i].getAttribute("data-schip") === status);
+    }
+    renderServisList();
+  }
+  var servisChips = document.querySelectorAll("[data-schip]");
+  for (var ci = 0; ci < servisChips.length; ci++) {
+    servisChips[ci].addEventListener("click", function(){
+      setServisStatusFilter(this.getAttribute("data-schip"));
+    });
+  }
+  var statFilters = document.querySelectorAll("[data-stat-filter]");
+  for (var si = 0; si < statFilters.length; si++) {
+    statFilters[si].addEventListener("click", function(){
+      var s = this.getAttribute("data-stat-filter");
+      setServisStatusFilter(servisStatusFilter === s ? "" : s);
+    });
+  }
+
+  function findServis(row){
+    for (var i = 0; i < servisItems.length; i++) {
+      if (String(servisItems[i].row) === String(row)) return servisItems[i];
+    }
+    return null;
+  }
+  function readServisCard(card){
+    return {
+      status: card.querySelector('[data-field="status"]').value,
+      keterangan_status: card.querySelector('[data-field="keterangan_status"]').value,
+      catatan_admin: card.querySelector('[data-field="catatan_admin"]').value
+    };
+  }
+  function syncServisDraft(card){
+    var row = card.getAttribute("data-row");
+    var item = findServis(row);
+    if (!item) return;
+    var values = readServisCard(card);
+    var same = values.status === canonStatus(item.status) &&
+      values.keterangan_status === String(item.keterangan_status || "") &&
+      values.catatan_admin === String(item.catatan_admin || "");
+    if (same) delete servisDrafts[row];
+    else servisDrafts[row] = values;
+    var tag = card.querySelector("[data-dirty-tag]");
+    if (tag) tag.classList.toggle("hidden", same);
+  }
+  $("servisListArea").addEventListener("input", function(ev){
+    var card = ev.target.closest ? ev.target.closest(".servis-card") : null;
+    if (card && ev.target.getAttribute("data-field")) syncServisDraft(card);
+  });
+  $("servisListArea").addEventListener("change", function(ev){
+    var card = ev.target.closest ? ev.target.closest(".servis-card") : null;
+    if (card && ev.target.getAttribute("data-field")) syncServisDraft(card);
+  });
+
+  function saveServis(card, btn){
+    var row = card.getAttribute("data-row");
+    var item = findServis(row);
+    if (!item || servisSaving[row]) return;
+    var values = readServisCard(card);
+    servisSaving[row] = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Menyimpan…';
+    var rowNum = Number(row);
+    trackingApi("admin_update", {
+      row: isFinite(rowNum) ? rowNum : row,
+      status: values.status,
+      keterangan_status: values.keterangan_status.trim(),
+      catatan_admin: values.catatan_admin.trim()
+    }).then(function(data){
+      servisSaving[row] = false;
+      item.status = values.status;
+      item.keterangan_status = values.keterangan_status.trim();
+      item.catatan_admin = values.catatan_admin.trim();
+      if (data.kode_tracking) item.kode_tracking = data.kode_tracking;
+      delete servisDrafts[row];
+      renderServisAll();
+      toast("Status servis" + (item.kode_tracking ? " " + item.kode_tracking : "") +
+        " tersimpan: " + values.status + ". Pelanggan bisa melihatnya di tracking website.", true);
+      loadServis({ silent: true, auto: true });
+    }).catch(function(err){
+      servisSaving[row] = false;
+      btn.disabled = false;
+      btn.textContent = "Simpan Status";
+      toast("Gagal menyimpan status: " + err.message, false);
+    });
+  }
+
+  $("servisListArea").addEventListener("click", function(ev){
+    var preset = ev.target.closest ? ev.target.closest("[data-preset]") : null;
+    if (preset) {
+      var pCard = preset.closest(".servis-card");
+      var ket = pCard.querySelector('[data-field="keterangan_status"]');
+      ket.value = preset.getAttribute("data-preset");
+      syncServisDraft(pCard);
+      ket.focus();
+      return;
+    }
+    var copyBtn = ev.target.closest ? ev.target.closest("[data-copy-kode]") : null;
+    if (copyBtn) {
+      var kode = copyBtn.getAttribute("data-copy-kode");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(kode).then(function(){
+          toast("Kode tracking " + kode + " tersalin.", true);
+        }).catch(function(){ toast("Kode tracking: " + kode, true); });
+      } else {
+        toast("Kode tracking: " + kode, true);
+      }
+      return;
+    }
+    var saveBtn = ev.target.closest ? ev.target.closest("[data-save-servis]") : null;
+    if (saveBtn) saveServis(saveBtn.closest(".servis-card"), saveBtn);
   });
 
   document.addEventListener("keydown", function(ev){
