@@ -443,7 +443,7 @@ footer{background:#061c3a;color:#dceaf8;padding:2.8rem 0 2rem;margin-top:4.2rem}
 .radio-info{flex:1;min-width:0}
 .radio-name{display:flex;align-items:flex-start;gap:.55rem;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:.98rem;line-height:1.35}
 .radio-title{white-space:normal}
-/* baris penanda di bawah nama radio: LIVE + Streaming 24 Jam + status,
+/* baris penanda di bawah nama radio: LIVE + Streaming 23 Jam + status,
    memakai lebar penuh widget agar tetap terbaca di smartphone */
 .radio-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;
   border-top:1px solid rgba(124,199,245,.28);padding-top:.55rem}
@@ -1536,8 +1536,8 @@ body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opaci
   </form>
 </div>
 
-<!-- WIDGET RADIO GSM: melayang, berusaha otomatis play, streaming 24 jam -->
-<div class="radio-widget" id="radioWidget" role="region" aria-label="Radio GSM 98.8 FM Brebes, streaming 24 jam">
+<!-- WIDGET RADIO GSM: melayang, berusaha otomatis play, streaming 23 jam -->
+<div class="radio-widget" id="radioWidget" role="region" aria-label="Radio GSM 98.8 FM Brebes, streaming 23 jam">
   <div class="radio-main">
     <button type="button" class="radio-play" id="radioPlayBtn" aria-label="Putar Radio GSM">
       <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
@@ -1554,7 +1554,7 @@ body:has(.chat-panel.open) .hang-ad,body:has(.modal-overlay.open) .hang-ad{opaci
   </div>
   <div class="radio-meta">
     <span class="radio-live"><i aria-hidden="true"></i>LIVE</span>
-    <span class="radio-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Streaming 24 Jam</span>
+    <span class="radio-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Streaming 23 Jam</span>
     <span class="radio-status"><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="radioStatus" aria-live="polite">Menyambungkan siaran…</span></span>
     <button type="button" class="radio-vol-btn" id="radioVolBtn" aria-label="Atur volume radio" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
