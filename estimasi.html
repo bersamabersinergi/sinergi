@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Estimasi Rakit PC — Sinergi</title>
+<meta name="description" content="Hitung estimasi biaya rakit PC di Sinergi: pilih prosesor, motherboard, RAM, SSD, VGA, monitor, dan perangkat lain, totalnya terhitung otomatis. Kirim rinciannya lewat WhatsApp 0822-4240-5919.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --navy:#0a2a5e; --navy2:#0d3a7d; --navy3:#071d42;
+  --blue:#1565c0; --sky:#e8f1fc; --bg:#eef3fa; --card:#fff;
+  --ink:#12233f; --muted:#44597a; --line:#d5e1f2;
+  --green:#128c4a; --green2:#0e7a3f; --amber:#9a6200; --amberbg:#fff3d6;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+a{color:var(--blue)}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* ===== header + hero ===== */
+.topbar{background:var(--navy3);color:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:44px}
+.logo svg{flex:none}
+.logo b{font-size:1.25rem;letter-spacing:.04em;line-height:1.1;display:block}
+.logo .tagline{font-size:.68rem;letter-spacing:.32em;color:#bcd4f5;display:block}
+.topbar .spacer{flex:1}
+.btn-wa-top{background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+.btn-wa-top:hover{background:var(--green2)}
+.hero{background:linear-gradient(150deg,var(--navy3) 0%,var(--navy) 55%,var(--navy2) 100%);color:#fff;padding:34px 0 40px}
+.hero h1{margin:0 0 10px;font-size:clamp(1.9rem,5.5vw,2.9rem);line-height:1.15;font-weight:800}
+.hero p{margin:0;max-width:44rem;color:#d7e6fb;font-size:1.05rem}
+.hero p b{color:#fff}
+.hero-steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-steps div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;font-size:.95rem;font-weight:600}
+.hero-steps b{color:#8fc1ff}
+
+/* ===== paket cepat ===== */
+.section-title{font-size:1.35rem;font-weight:800;margin:30px 0 4px;color:var(--navy)}
+.section-sub{margin:0 0 16px;color:var(--muted)}
+.paket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.paket{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;width:100%;transition:border-color .15s,box-shadow .15s}
+.paket:hover{border-color:var(--blue)}
+.paket.aktif{border-color:var(--navy);box-shadow:0 6px 20px rgba(10,42,94,.16)}
+.paket h3{margin:0 0 6px;font-size:1.15rem;color:var(--navy)}
+.paket p{margin:0 0 12px;color:var(--muted);font-size:.95rem;line-height:1.5}
+.paket .paket-total{font-weight:800;color:var(--navy);font-size:1.05rem}
+.paket .paket-cta{display:inline-block;margin-top:10px;background:var(--navy);color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;font-size:.95rem}
+.paket.aktif .paket-cta{background:var(--green)}
+
+/* ===== layout utama ===== */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;margin-top:8px;padding-bottom:40px}
+.komponen{display:flex;flex-direction:column;gap:14px}
+.kartu{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.kartu.terpilih{border-color:var(--blue);box-shadow:0 4px 16px rgba(21,101,192,.12)}
+.kartu-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.kartu-ikon{width:44px;height:44px;flex:none;border-radius:12px;background:var(--sky);color:var(--navy);display:flex;align-items:center;justify-content:center}
+.kartu-head h3{margin:0;font-size:1.08rem;color:var(--navy);line-height:1.25}
+.kartu-head p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.4}
+.kartu-subtotal{margin-left:auto;text-align:right;font-weight:800;color:var(--navy);white-space:nowrap}
+.kartu-subtotal small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}
+.pilih-row{display:flex;gap:10px;align-items:stretch}
+select.pilihan{flex:1;min-width:0;min-height:52px;font-family:inherit;font-size:1rem;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+select.pilihan:focus{outline:3px solid rgba(21,101,192,.35);border-color:var(--blue)}
+.qty{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.qty button{width:44px;height:52px;border:0;background:var(--sky);color:var(--navy);font-size:1.3rem;font-weight:800;line-height:1}
+.qty .qty-val{min-width:36px;text-align:center;font-weight:800;font-size:1.05rem}
+.qty.nonaktif{opacity:.45}
+.detail-pilihan{margin-top:10px;font-size:.93rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.badge{font-size:.75rem;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge-katalog{background:var(--sky);color:var(--navy2)}
+.badge-contoh{background:var(--amberbg);color:var(--amber)}
+.badge-stok{background:#dcf3e5;color:var(--green2)}
+.badge-second{background:#fde8d7;color:#9a4a00}
+
+/* ===== jasa ===== */
+.jasa-grid{display:flex;flex-direction:column;gap:10px}
+.jasa{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:1rem;min-height:52px}
+.jasa .radio{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--muted);margin-top:2px;position:relative}
+.jasa.aktif{border-color:var(--navy);background:var(--sky)}
+.jasa.aktif .radio{border-color:var(--navy)}
+.jasa.aktif .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--navy)}
+.jasa b{color:var(--navy)}
+.jasa small{display:block;color:var(--muted);font-size:.9rem;line-height:1.45}
+.jasa .jasa-harga{margin-left:auto;font-weight:800;color:var(--navy);white-space:nowrap}
+
+/* ===== ringkasan ===== */
+.ringkasan{position:sticky;top:16px;background:var(--card);border:2px solid var(--navy);border-radius:var(--radius);overflow:hidden}
+.ringkasan-head{background:var(--navy);color:#fff;padding:16px 18px}
+.ringkasan-head h2{margin:0;font-size:1.2rem}
+.ringkasan-head p{margin:2px 0 0;color:#c9ddf8;font-size:.92rem}
+.ringkasan-body{padding:16px 18px 18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:700;font-size:.93rem;color:var(--navy);margin-bottom:5px}
+.field input,.field select{width:100%;min-height:48px;font-family:inherit;font-size:1rem;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:3px solid rgba(21,101,192,.35);border-color:var(--blue)}
+.rincian{list-style:none;margin:14px 0 0;padding:0}
+.rincian li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.rincian .r-nama{flex:1;min-width:0}
+.rincian .r-nama b{color:var(--navy)}
+.rincian .r-nama small{display:block;color:var(--muted);line-height:1.4}
+.rincian .r-harga{font-weight:700;white-space:nowrap}
+.rincian-kosong{color:var(--muted);font-size:.95rem;background:var(--bg);border-radius:12px;padding:14px;text-align:center}
+.total-box{margin-top:16px;background:var(--sky);border-radius:12px;padding:14px 16px}
+.total-row{display:flex;justify-content:space-between;gap:12px;font-size:.98rem;padding:3px 0}
+.total-row.grand{border-top:2px solid var(--navy);margin-top:8px;padding-top:10px;font-size:1.15rem;font-weight:800;color:var(--navy)}
+.total-row.grand .grand-angka{font-size:1.45rem;white-space:nowrap}
+.catatan{font-size:.88rem;color:var(--muted);line-height:1.55;margin:14px 0 0}
+.catatan b{color:var(--ink)}
+.aksi{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:999px;border:0;font-size:1.02rem;font-weight:800;text-decoration:none;padding:12px 18px;text-align:center}
+.btn-wa{background:var(--green);color:#fff}
+.btn-wa:hover{background:var(--green2)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.aksi-row{display:flex;gap:10px}
+.aksi-row .btn{flex:1;min-height:50px;font-size:.97rem}
+.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line)}
+.status-stok{font-size:.88rem;color:var(--muted);margin:12px 0 0;display:flex;gap:8px;align-items:flex-start}
+.status-stok .dot{width:10px;height:10px;border-radius:50%;background:#c3cede;flex:none;margin-top:6px}
+.status-stok.live .dot{background:var(--green)}
+.badge-habis{background:#fde3e3;color:#a11b1b}
+
+/* ===== bar data stok stokis ===== */
+.stok-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--card);border:2px solid var(--navy);
+  border-radius:var(--radius);padding:14px 16px;margin-top:22px}
+.stok-info{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:min(320px,100%)}
+.stok-info .dot{width:12px;height:12px;border-radius:50%;background:#c3cede;flex:none;margin-top:6px}
+.stok-bar.live .dot{background:var(--green)}
+.stok-bar.memuat .dot{background:#e8a100}
+.stok-bar.gagal .dot{background:#c62828}
+.stok-info p{margin:0;font-size:.97rem;color:var(--muted);line-height:1.5}
+.stok-info p b{color:var(--navy)}
+.btn-muat{display:inline-flex;align-items:center;gap:8px;min-height:50px;background:var(--navy);color:#fff;border:0;
+  border-radius:999px;font-size:.98rem;font-weight:800;padding:11px 18px;white-space:nowrap}
+.btn-muat:hover{background:var(--navy2)}
+.btn-muat:disabled{opacity:.55;cursor:wait}
+.btn-muat svg{flex:none}
+.stok-bar.memuat .btn-muat svg{animation:putar 1s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .stok-bar.memuat .btn-muat svg{animation:none} }
+
+/* ===== footer + sticky bar + toast ===== */
+footer{background:var(--navy3);color:#c9ddf8;padding:28px 0 110px;font-size:.95rem}
+footer b{color:#fff}
+footer a{color:#8fc1ff}
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -6px 24px rgba(10,42,94,.18);
+  padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sticky-bar .wrap{display:flex;align-items:center;gap:12px;padding:0}
+.sticky-total{flex:1;min-width:0}
+.sticky-total small{display:block;color:var(--muted);font-size:.8rem;font-weight:700;line-height:1.2}
+.sticky-total b{color:var(--navy);font-size:1.25rem;white-space:nowrap}
+.sticky-bar .btn{min-height:52px;padding:10px 20px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--navy3);color:#fff;font-weight:700;
+  padding:13px 20px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;width:max-content;max-width:min(92vw,480px);text-align:center;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.tampil{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .ringkasan{position:static}
+  .paket-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:921px){ .sticky-bar{display:none} footer{padding-bottom:34px} }
+@media (max-width:480px){
+  body{font-size:16px}
+  .pilih-row{flex-direction:column}
+  .qty{align-self:flex-start}
+  .qty button{height:48px}
+  .kartu-subtotal{font-size:.95rem}
+  .btn-wa-top{padding:11px 14px}
+  .logo .tagline{display:none}
+  .sticky-bar .btn{padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .toast{transition:none} }
+
+/* ===== cetak ===== */
+.print-only{display:none}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .topbar,.hero,.paket-section,.komponen,.sticky-bar,.toast,footer,.aksi,.field,.status-stok,.stok-bar,.section-title,.section-sub{display:none!important}
+  .layout{display:block;padding:0}
+  .ringkasan{border:1.5px solid #333;position:static}
+  .ringkasan-head{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 10px}
+  .ringkasan-head p{color:#333}
+  .print-only{display:block}
+  .print-head{margin-bottom:14px}
+  .print-head b{font-size:16pt;letter-spacing:.03em}
+  .total-box{background:#fff;border:1.5px solid #333}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="https://bersamabersinergi.github.io/sinergi/" aria-label="Sinergi — kembali ke website utama">
+      <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M19 2 36 32H2Z" fill="#1565c0"/><path d="M19 13 28 29H10Z" fill="#fff"/></svg>
+      <span><b>SINERGI</b><span class="tagline">IT AND ADVERTISING</span></span>
+    </a>
+    <div class="spacer"></div>
+    <a class="btn-wa-top" href="https://wa.me/6282242405919?text=Halo%20Sinergi%2C%20saya%20mau%20tanya%20rakit%20PC." target="_blank" rel="noopener">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Estimasi Rakit PC</h1>
+    <p>Assalamu&rsquo;alaikum, Antum mau pesan rakitan komputer? Pilih komponennya satu per satu di bawah ini — boleh ditambah layar dan perangkat lain — <b>total biayanya langsung terhitung otomatis</b>, lalu rinciannya bisa Antum kirim ke WhatsApp Sinergi atau sampaikan ke pelanggan.</p>
+    <div class="hero-steps">
+      <div><b>1.</b> Pilih paket cepat atau komponen</div>
+      <div><b>2.</b> Lihat total otomatis</div>
+      <div><b>3.</b> Kirim ke WhatsApp / salin rincian</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="stok-bar memuat" id="stokBar">
+    <div class="stok-info">
+      <span class="dot" aria-hidden="true"></span>
+      <p id="statusStok" role="status" aria-live="polite"><b>Memuat data stok dari stokis…</b> Pilihan komponen di bawah otomatis memakai harga dan stok terbaru dari Database Stok Sinergi.</p>
+    </div>
+    <button class="btn-muat" id="btnMuatStok" type="button" disabled>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      Muat Ulang Data Stok
+    </button>
+  </div>
+
+  <section class="paket-section" aria-labelledby="judulPaket">
+    <h2 class="section-title" id="judulPaket">Paket Cepat</h2>
+    <p class="section-sub" id="subPaket">Sekali tekan, pilihan komponen langsung terisi mengikuti stok yang tersedia. Setelah itu Antum tetap bisa mengganti tiap bagian sesuai kebutuhan dan dana.</p>
+    <div class="paket-grid" id="paketGrid"></div>
+  </section>
+
+  <h2 class="section-title">Pilih Komponen Antum</h2>
+  <p class="section-sub">Tiap bagian boleh dipilih satu, atau <b>Tidak pakai</b> bila Antum sudah punya. Jumlahnya bisa ditambah, misalnya RAM atau monitor dua buah. Kecocokan antar komponen (socket prosesor, tipe RAM, daya power supply) akan dicek lagi oleh admin sebelum deal.</p>
+
+  <div class="layout">
+    <div class="komponen" id="daftarKomponen"></div>
+
+    <aside class="ringkasan" id="ringkasan" aria-labelledby="judulRingkasan">
+      <div class="ringkasan-head">
+        <h2 id="judulRingkasan">Rincian Estimasi Antum</h2>
+        <p>Total berubah otomatis setiap pilihan diganti.</p>
+      </div>
+      <div class="ringkasan-body">
+        <div class="print-only print-head">
+          <b>SINERGI</b> — IT AND ADVERTISING<br>
+          Estimasi Rakit PC · <span id="printTanggal"></span><br>
+          WhatsApp 0822-4240-5919 · Jam operasional 08.00–17.00 WIB
+        </div>
+        <div class="field">
+          <label for="namaPelanggan">Nama Antum / pelanggan (boleh kosong)</label>
+          <input id="namaPelanggan" type="text" placeholder="Mis. Pak Ahmad — Pondok ..." autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="kebutuhan">Kebutuhan utama</label>
+          <select id="kebutuhan">
+            <option value="">Belum ditentukan</option>
+            <option>Kantor / administrasi</option>
+            <option>Sekolah / lab komputer</option>
+            <option>Gaming</option>
+            <option>Desain / editing video</option>
+            <option>Kasir / usaha</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div id="rincianBox"></div>
+
+        <div class="total-box">
+          <div class="total-row"><span>Subtotal komponen</span><span id="subtotalKomponen">Rp0</span></div>
+          <div class="total-row"><span>Jasa rakit / install</span><span id="subtotalJasa">Rp0</span></div>
+          <div class="total-row grand"><span>Total estimasi</span><span class="grand-angka" id="totalEstimasi">Rp0</span></div>
+        </div>
+
+        <p class="catatan" id="catatanHarga"><b>Catatan harga:</b> pilihan bertanda <b>Stok Sinergi</b> memakai harga dan stok terbaru dari database stokis. Pilihan bertanda <b>Katalog Sinergi / Contoh harga</b> hanya tampil sebagai cadangan bila database stokis masih kosong; bila database sudah berisi, bagian yang belum ada stoknya tampil kosong. <b>Harga akhir dan ketersediaan stok dikonfirmasi lewat WhatsApp</b>, dan pembelian dilakukan <b>tatap muka</b>: sepakati waktu dan tempat bertemu lewat chat, cek unitnya langsung, baru bayar saat serah terima.</p>
+
+        <div class="aksi">
+          <a class="btn btn-wa" id="btnWa" href="#" target="_blank" rel="noopener">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
+            Kirim Estimasi ke WhatsApp
+          </a>
+          <button class="btn btn-navy" id="btnSalin" type="button">Salin Rincian untuk Pelanggan</button>
+          <button class="btn btn-outline" id="btnUlang" type="button">Mulai Ulang</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Sinergi — IT AND ADVERTISING.</b> Jual beli dan servis komputer, laptop, printer, HP, CCTV, dan jaringan.
+    Konsultasi rakit PC lewat WhatsApp <a href="https://wa.me/6282242405919" target="_blank" rel="noopener">0822-4240-5919</a>, jam operasional 08.00–17.00 WIB.
+    Pembelian tatap muka setelah harga dan stok dikonfirmasi.
+  </div>
+</footer>
+
+<div class="sticky-bar">
+  <div class="wrap">
+    <div class="sticky-total"><small>Total estimasi Antum</small><b id="stickyTotal">Rp0</b></div>
+    <a class="btn btn-outline" href="#ringkasan">Rincian</a>
+    <a class="btn btn-wa" id="btnWaSticky" href="#" target="_blank" rel="noopener">Kirim WA</a>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ESTIMASI RAKIT PC SINERGI
+   Pilihan berlabel "Katalog Sinergi" = dari katalog contoh
+   website Sinergi. Pilihan berlabel "Contoh harga" = pilihan
+   rakitan umum (prosesor, pendingin, dan variasi lain yang
+   belum ada di katalog). Bila Database Stok Sinergi berisi
+   produk Tampil = Ya, produk itu ikut dimuat dengan harga
+   terbarunya (bertanda "Stok Sinergi").
+   ============================================================ */
+var WA_TUJUAN = "6282242405919"; /* WhatsApp Sinergi 0822-4240-5919 */
+var STOCK_SHEET_ID = "1HyIhElRw_CRF0iRi_AkySzN88PXOYDFSAOfXBrY7xb4";
+
+var IKON = {
+  cpu:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/></svg>',
+  board:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="6" height="6"/><path d="M15 6h3M15 10h3M6 16h12M6 19h8"/></svg>',
+  ram:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 7v9M10 7v9M14 7v9M18 7v9M5 20v-4M12 20v-4M19 20v-4"/></svg>',
+  disk:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M16 9h2M16 15h2"/></svg>',
+  vga:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6M16 10h3M16 14h3"/></svg>',
+  casing:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 6h4M10 18h4"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  psu:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
+  fan:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 1-6 4-7 1 3-1 6-4 7ZM14 12c3 0 6 1 7 4-3 1-6-1-7-4ZM12 14c0 3-1 6-4 7-1-3 1-6 4-7ZM10 12c-3 0-6-1-7-4 3-1 6 1 7 4Z"/></svg>',
+  monitor:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 21h8"/></svg>',
+  keyboard:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>',
+  mouse:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M12 6v4"/></svg>',
+  audio:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg>',
+  ups:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12.5 7 9.5 12h2.5l-1 4 3.5-5h-2.5l.5-4Z"/></svg>',
+  lain:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg>',
+  jasa:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>'
+};
+
+/* sumber: "katalog" = katalog contoh website Sinergi,
+           "contoh"  = pilihan umum contoh harga,
+           "stok"    = Database Stok Sinergi (harga terbaru) */
+var BAGIAN = [
+ {id:"prosesor", judul:"Prosesor (CPU)", ikon:"cpu", hint:"Otak komputer. Seri F / Ryzen tanpa G butuh VGA terpisah.",
+  pilihan:[
+   {id:"i3-12100", nama:"Intel Core i3-12100", spek:"4 core · grafis bawaan · socket LGA1700 · cukup untuk kantor & sekolah", harga:1499000, sumber:"contoh"},
+   {id:"ryzen5-5600", nama:"AMD Ryzen 5 5600", spek:"6 core · socket AM4 · butuh VGA terpisah · favorit gaming hemat", harga:1649000, sumber:"contoh"},
+   {id:"i5-12400f", nama:"Intel Core i5-12400F", spek:"6 core · socket LGA1700 · butuh VGA terpisah · gaming & desain", harga:2149000, sumber:"contoh"},
+   {id:"ryzen5-7600", nama:"AMD Ryzen 5 7600", spek:"6 core · socket AM5 · RAM DDR5 · grafis bawaan", harga:3199000, sumber:"contoh"},
+   {id:"i7-12700f", nama:"Intel Core i7-12700F", spek:"12 core · socket LGA1700 · butuh VGA terpisah · editing berat", harga:3899000, sumber:"contoh"},
+   {id:"ryzen7-7700", nama:"AMD Ryzen 7 7700", spek:"8 core · socket AM5 · RAM DDR5 · grafis bawaan", harga:4599000, sumber:"contoh"}
+  ]},
+ {id:"motherboard", judul:"Motherboard", ikon:"board", hint:"Papan utama, socket-nya harus sama dengan prosesor.",
+  pilihan:[
+   {id:"mobo-katalog", nama:"Motherboard PC Gaming", spek:"Socket Intel/AMD terbaru · Slot M.2 NVMe · USB 3.2 · HDMI", harga:1499000, sumber:"katalog", kondisi:"Baru"},
+   {id:"h610m", nama:"Motherboard H610M (Intel Gen 12–14)", spek:"Socket LGA1700 · RAM DDR4 · cocok Core i3/i5", harga:1149000, sumber:"contoh"},
+   {id:"b550m", nama:"Motherboard B550M (AMD Ryzen AM4)", spek:"Socket AM4 · RAM DDR4 · slot M.2 NVMe", harga:1449000, sumber:"contoh"},
+   {id:"b650m", nama:"Motherboard B650M (AMD Ryzen AM5)", spek:"Socket AM5 · RAM DDR5 · slot M.2 NVMe Gen4", harga:2349000, sumber:"contoh"}
+  ]},
+ {id:"ram", judul:"RAM (Memori)", ikon:"ram", hint:"Makin besar, makin lancar buka banyak aplikasi. Jumlah bisa 2 keping.",
+  pilihan:[
+   {id:"ram-ddr4-16", nama:"RAM PC DDR4 16GB 3200MHz", spek:"Untuk PC desktop · Heat spreader · Garansi resmi", harga:549000, sumber:"katalog", kondisi:"Baru"},
+   {id:"ram-ddr4-8", nama:"RAM PC DDR4 8GB 3200MHz", spek:"Untuk PC desktop · cukup untuk kantor", harga:279000, sumber:"contoh"},
+   {id:"ram-ddr5-16", nama:"RAM PC DDR5 16GB 5200MHz", spek:"Untuk motherboard DDR5 (AM5 / Intel terbaru)", harga:749000, sumber:"contoh"},
+   {id:"ram-ddr5-32", nama:"RAM PC DDR5 32GB (2×16GB) 5600MHz", spek:"Kit dual channel · untuk desain & editing", harga:1449000, sumber:"contoh"}
+  ]},
+ {id:"penyimpanan", judul:"Penyimpanan SSD / HDD", ikon:"disk", hint:"SSD membuat komputer menyala dan membuka aplikasi jauh lebih cepat.",
+  pilihan:[
+   {id:"ssd-nvme-512", nama:"SSD NVMe M.2 512GB Gen4", spek:"Kecepatan baca hingga 7.000 MB/s · Untuk laptop & PC · Plus heatsink", harga:749000, sumber:"katalog", kondisi:"Baru"},
+   {id:"ssd-sata-256", nama:"SSD SATA 2.5\" 256GB", spek:"Upgrade laptop/PC lama jadi kencang · SATA III 6Gb/s", harga:399000, sumber:"katalog", kondisi:"Baru"},
+   {id:"hdd-1tb", nama:"Harddisk Internal 1TB 3.5\"", spek:"Penyimpanan data PC · 7200 RPM · SATA III", harga:649000, sumber:"katalog", kondisi:"Second"},
+   {id:"ssd-nvme-1tb", nama:"SSD NVMe M.2 1TB Gen4", spek:"Ruang lega untuk game, desain, dan video", harga:1199000, sumber:"contoh"},
+   {id:"ssd-nvme-256", nama:"SSD NVMe M.2 256GB", spek:"Pilihan hemat untuk PC kantor", harga:449000, sumber:"contoh"}
+  ]},
+ {id:"vga", judul:"VGA Card (Kartu Grafis)", ikon:"vga", hint:"Untuk gaming dan desain. PC kantor bisa memakai grafis bawaan prosesor.",
+  pilihan:[
+   {id:"vga-rtx-8gb", nama:"VGA Card RTX 8GB GDDR6", spek:"Dual fan · Untuk gaming & editing · DisplayPort & HDMI", harga:5499000, sumber:"katalog", kondisi:"Second"},
+   {id:"gtx-1650", nama:"VGA GTX 1650 4GB GDDR6", spek:"Gaming ringan & desain dasar · hemat listrik", harga:2199000, sumber:"contoh"},
+   {id:"rtx-3050", nama:"VGA RTX 3050 6GB GDDR6", spek:"Gaming Full HD lancar · editing video ringan", harga:3299000, sumber:"contoh"},
+   {id:"rtx-4060", nama:"VGA RTX 4060 8GB GDDR6", spek:"Gaming & rendering kencang · hemat listrik", harga:5899000, sumber:"contoh"}
+  ]},
+ {id:"casing", judul:"Casing PC", ikon:"casing", hint:"Rumah semua komponen, perhatikan aliran udara (airflow).",
+  pilihan:[
+   {id:"casing-katalog", nama:"Casing PC Tempered Glass", spek:"Panel kaca samping · Airflow lega · Support radiator & fan RGB", harga:599000, sumber:"katalog", kondisi:"Baru"},
+   {id:"casing-standar", nama:"Casing PC Standar Kantor", spek:"Model polos rapi · cocok kantor & lab sekolah", harga:299000, sumber:"contoh"},
+   {id:"casing-airflow", nama:"Casing mATX Airflow + 3 Fan", spek:"Depan mesh · sudah termasuk 3 kipas", harga:449000, sumber:"contoh"}
+  ]},
+ {id:"psu", judul:"Power Supply (PSU)", ikon:"psu", hint:"Sumber listrik PC. Jangan terlalu hemat di bagian ini.",
+  pilihan:[
+   {id:"psu-650", nama:"Power Supply 650W 80+ Bronze", spek:"Kabel flat · Proteksi lengkap · Untuk PC gaming menengah", harga:749000, sumber:"katalog", kondisi:"Baru"},
+   {id:"psu-450", nama:"Power Supply 450W 80+", spek:"Untuk PC kantor tanpa VGA besar", harga:399000, sumber:"contoh"},
+   {id:"psu-750", nama:"Power Supply 750W 80+ Gold", spek:"Untuk VGA kelas atas · efisiensi tinggi", harga:1099000, sumber:"contoh"}
+  ]},
+ {id:"pendingin", judul:"Pendingin Prosesor / Kipas", ikon:"fan", hint:"Menjaga suhu prosesor tetap aman dan senyap.",
+  pilihan:[
+   {id:"cooler-bawaan", nama:"Pendingin Bawaan Prosesor", spek:"Bila termasuk dalam paket prosesor · cukup untuk pemakaian ringan", harga:0, sumber:"contoh"},
+   {id:"cooler-tower", nama:"Pendingin Tower 4 Heatpipe", spek:"Kipas 12cm senyap · jauh lebih adem dari bawaan", harga:299000, sumber:"contoh"},
+   {id:"cooler-dual", nama:"Pendingin Tower Dual Fan RGB", spek:"Untuk prosesor kelas atas · lampu RGB", harga:449000, sumber:"contoh"},
+   {id:"aio-240", nama:"Pendingin Cair AIO 240mm", spek:"Radiator 240mm · tampilan rapi, suhu rendah", harga:899000, sumber:"contoh"},
+   {id:"fan-set", nama:"Kipas Casing RGB (Set 3)", spek:"Tambahan airflow casing · lampu RGB", harga:199000, sumber:"contoh"}
+  ]},
+ {id:"monitor", judul:"Monitor / Layar", ikon:"monitor", hint:"Bisa dua layar untuk kerja dan desain, tinggal tambah jumlahnya.",
+  pilihan:[
+   {id:"monitor-24", nama:"Monitor 24\" FHD IPS 100Hz", spek:"Panel IPS · Resolusi 1920×1080 · HDMI & VGA · Bezel tipis", harga:1499000, sumber:"katalog", kondisi:"Second"},
+   {id:"monitor-curved", nama:"Monitor Curved 27\" QHD 165Hz", spek:"Panel melengkung · Resolusi 2560×1440 · 165Hz · Cocok gaming & desain", harga:3299000, sumber:"katalog", kondisi:"Baru"},
+   {id:"monitor-22", nama:"Monitor 22\" FHD", spek:"Hemat tempat · untuk kantor & kasir", harga:1099000, sumber:"contoh"},
+   {id:"monitor-gaming", nama:"Monitor 24\" FHD 165Hz Gaming", spek:"Refresh rate tinggi · respons cepat untuk game", harga:1899000, sumber:"contoh"}
+  ]},
+ {id:"keyboard", judul:"Keyboard", ikon:"keyboard", hint:"Pilih yang nyaman untuk mengetik lama.",
+  pilihan:[
+   {id:"keyboard-mekanik", nama:"Keyboard Mekanik RGB", spek:"Switch mekanik · Backlight RGB · Full size · Kabel USB", harga:449000, sumber:"katalog", kondisi:"Second"},
+   {id:"keyboard-standar", nama:"Keyboard USB Standar", spek:"Untuk kantor & lab · awet dan sederhana", harga:99000, sumber:"contoh"},
+   {id:"keyboard-wireless", nama:"Keyboard Wireless", spek:"Tanpa kabel · meja lebih rapi", harga:199000, sumber:"contoh"}
+  ]},
+ {id:"mouse", judul:"Mouse", ikon:"mouse", hint:"Sesuaikan dengan kebutuhan: kantor, desain, atau gaming.",
+  pilihan:[
+   {id:"mouse-wireless", nama:"Mouse Wireless Silent Click", spek:"2.4GHz · Klik senyap · Baterai awet · Untuk laptop & PC", harga:129000, sumber:"katalog", kondisi:"Baru"},
+   {id:"mouse-standar", nama:"Mouse USB Standar", spek:"Untuk kantor & lab · plug and play", harga:59000, sumber:"contoh"},
+   {id:"mouse-gaming", nama:"Mouse Gaming RGB", spek:"Sensor presisi · tombol tambahan · lampu RGB", harga:179000, sumber:"contoh"}
+  ]},
+ {id:"audio", judul:"Headset / Speaker", ikon:"audio", hint:"Untuk meeting, kajian online, dan hiburan.",
+  pilihan:[
+   {id:"headset", nama:"Headset Gaming + Mikrofon", spek:"Suara jernih · Mic fleksibel · Bantalan telinga empuk", harga:299000, sumber:"katalog", kondisi:"Baru"},
+   {id:"speaker", nama:"Speaker Komputer 2.0 Stereo", spek:"Suara bass mantap · Kontrol volume · USB powered", harga:279000, sumber:"katalog", kondisi:"Baru"}
+  ]},
+ {id:"ups", judul:"UPS (Cadangan Listrik)", ikon:"ups", hint:"Melindungi PC dan data saat listrik mati mendadak.",
+  pilihan:[
+   {id:"ups-1200", nama:"UPS 1200VA untuk PC", spek:"Cadangan listrik saat mati lampu · Proteksi tegangan · LCD display", harga:1099000, sumber:"katalog", kondisi:"Baru"},
+   {id:"ups-650", nama:"UPS 650VA", spek:"Untuk PC kantor ringan · waktu simpan data saat mati lampu", harga:649000, sumber:"contoh"}
+  ]},
+ {id:"lain", judul:"Perangkat Lain", ikon:"lain", hint:"Tambahan lain: webcam, printer, jaringan, dan sebagainya.",
+  pilihan:[
+   {id:"webcam", nama:"Webcam Full HD 1080p", spek:"Untuk Zoom/meeting & streaming · Mic bawaan · Plug and play", harga:349000, sumber:"katalog", kondisi:"Baru"},
+   {id:"printer-inkjet", nama:"Printer Inkjet All-in-One Tangki Tinta", spek:"Print · Scan · Copy · Tinta irit · WiFi", harga:2199000, sumber:"katalog", kondisi:"Baru"},
+   {id:"printer-laser", nama:"Printer Laser Monokrom", spek:"Cetak hitam-putih cepat · Cocok kantor & usaha · Toner awet", harga:1899000, sumber:"katalog", kondisi:"Second"},
+   {id:"router", nama:"Router WiFi Dual Band AC1200", spek:"4 antena · Sinyal kuat se-rumah · Setting mudah", harga:449000, sumber:"katalog", kondisi:"Second"},
+   {id:"hdd-eksternal", nama:"Harddisk Eksternal 1TB USB 3.0", spek:"Backup foto, video & dokumen · Kabel USB included", harga:799000, sumber:"katalog", kondisi:"Second"},
+   {id:"usb-hub", nama:"USB-C Hub 7-in-1", spek:"HDMI · 3× USB 3.0 · Card reader · Power delivery", harga:249000, sumber:"katalog", kondisi:"Baru"},
+   {id:"mousepad", nama:"Mousepad XL Desk Mat 80×30cm", spek:"Permukaan halus · Alas anti slip · Meja kerja rapi", harga:99000, sumber:"katalog", kondisi:"Baru"},
+   {id:"flashdisk", nama:"Flashdisk 64GB USB 3.0", spek:"Transfer cepat · Bodi metal · Untuk backup & pindah data", harga:89000, sumber:"katalog", kondisi:"Baru"},
+   {id:"kabel-hdmi", nama:"Kabel HDMI 3 Meter 4K", spek:"Support 4K 60Hz · Untuk monitor, TV & proyektor", harga:79000, sumber:"katalog", kondisi:"Baru"}
+  ]}
+];
+
+var JASA = [
+ {id:"tanpa", nama:"Tanpa jasa — rakit sendiri", spek:"Komponen saja, Antum rakit sendiri di rumah.", harga:0},
+ {id:"rakit", nama:"Jasa rakit saja", spek:"Dirakitkan rapi oleh teknisi Sinergi, kabel tertata, dites menyala. Contoh harga jasa.", harga:150000},
+ {id:"rakit-install", nama:"Jasa rakit + install", spek:"Dirakitkan, install sistem operasi dan aplikasi dasar, siap pakai. Contoh harga jasa.", harga:250000}
+];
+
+var PAKET = [
+ {id:"kantor", nama:"PC Kantor / Sekolah", desc:"Untuk administrasi, kasir, dan lab sekolah: prosesor hemat, RAM cukup, SSD cepat, monitor, keyboard & mouse. Komponennya mengikuti stok yang tersedia.",
+  isi:{prosesor:["i3-12100",1], motherboard:["h610m",1], ram:["ram-ddr4-8",1], penyimpanan:["ssd-sata-256",1],
+       casing:["casing-standar",1], psu:["psu-450",1], pendingin:["cooler-bawaan",1], monitor:["monitor-24",1],
+       keyboard:["keyboard-standar",1], mouse:["mouse-wireless",1]}, jasa:"rakit-install", kebutuhan:"Kantor / administrasi"},
+ {id:"gaming", nama:"PC Gaming", desc:"Untuk gaming Full HD: prosesor kencang, RAM besar, SSD NVMe, VGA terpisah, monitor refresh rate tinggi, keyboard mekanik, mouse gaming, dan headset.",
+  isi:{prosesor:["ryzen5-5600",1], motherboard:["b550m",1], ram:["ram-ddr4-16",2], penyimpanan:["ssd-nvme-512",1],
+       vga:["rtx-3050",1], casing:["casing-katalog",1], psu:["psu-650",1], pendingin:["cooler-tower",1],
+       monitor:["monitor-gaming",1], keyboard:["keyboard-mekanik",1], mouse:["mouse-gaming",1], audio:["headset",1]},
+  jasa:"rakit-install", kebutuhan:"Gaming"},
+ {id:"desain", nama:"PC Desain / Editing", desc:"Untuk desain dan editing video: prosesor dan VGA kelas atas, RAM besar, SSD lega, monitor besar, speaker, dan UPS pelindung data.",
+  isi:{prosesor:["i5-12400f",1], motherboard:["mobo-katalog",1], ram:["ram-ddr4-16",2], penyimpanan:["ssd-nvme-1tb",1],
+       vga:["vga-rtx-8gb",1], casing:["casing-katalog",1], psu:["psu-750",1], pendingin:["cooler-dual",1],
+       monitor:["monitor-curved",1], keyboard:["keyboard-mekanik",1], mouse:["mouse-wireless",1], audio:["speaker",1],
+       ups:["ups-1200",1]},
+  jasa:"rakit-install", kebutuhan:"Desain / editing video"}
+];
+
+/* ---------- keadaan ---------- */
+var pilihanAktif = {};   /* bagianId -> {pilihanId, jumlah} */
+var jasaAktif = "rakit-install";
+var paketAktif = "";
+/* Pilihan contoh disimpan utuh sebagai cadangan dan hanya tampil
+   bila database stokis masih kosong (atau gagal dimuat). Begitu
+   database berisi produk, semua bagian memakai produk stokis;
+   bagian yang belum ada stoknya tampil kosong, bukan contoh. */
+var CONTOH_PILIHAN = {};
+BAGIAN.forEach(function(b){ CONTOH_PILIHAN[b.id] = b.pilihan.slice(); });
+var modeStok = false;        /* true bila produk stokis sedang tampil */
+var jumlahProdukStok = 0;
+var pernahMuatStok = false;  /* pernah berhasil memuat database stokis */
+
+function rupiah(n){ return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function bagianById(id){ for(var i=0;i<BAGIAN.length;i++) if(BAGIAN[i].id===id) return BAGIAN[i]; return null; }
+function pilihanById(bagian, id){
+  if(!bagian) return null;
+  for(var i=0;i<bagian.pilihan.length;i++) if(bagian.pilihan[i].id===id) return bagian.pilihan[i];
+  return null;
+}
+function labelSumber(p){
+  if(p.sumber==="stok") return "Stok Sinergi";
+  if(p.sumber==="katalog") return "Katalog Sinergi";
+  return "Contoh harga";
+}
+
+/* ---------- bangun tampilan ---------- */
+var daftarBox = document.getElementById("daftarKomponen");
+
+function buatKartuBagian(bagian){
+  var kartu = document.createElement("section");
+  kartu.className = "kartu";
+  kartu.id = "kartu-" + bagian.id;
+
+  var head = document.createElement("div"); head.className = "kartu-head";
+  var ikon = document.createElement("div"); ikon.className = "kartu-ikon"; ikon.innerHTML = IKON[bagian.ikon] || IKON.lain;
+  var teks = document.createElement("div");
+  var h = document.createElement("h3"); h.textContent = bagian.judul;
+  var p = document.createElement("p"); p.textContent = bagian.hint;
+  teks.appendChild(h); teks.appendChild(p);
+  var sub = document.createElement("div"); sub.className = "kartu-subtotal"; sub.id = "sub-" + bagian.id;
+  head.appendChild(ikon); head.appendChild(teks); head.appendChild(sub);
+  kartu.appendChild(head);
+
+  var row = document.createElement("div"); row.className = "pilih-row";
+  var sel = document.createElement("select");
+  sel.className = "pilihan"; sel.id = "sel-" + bagian.id;
+  sel.setAttribute("aria-label", "Pilih " + bagian.judul);
+  isiOpsiSelect(bagian, sel);
+  sel.addEventListener("change", function(){
+    if(sel.value){
+      var lama = pilihanAktif[bagian.id];
+      var terpilih = pilihanById(bagian, sel.value);
+      pilihanAktif[bagian.id] = {pilihanId: sel.value,
+        jumlah: batasiJumlah(terpilih, lama ? lama.jumlah : 1)};
+    } else {
+      delete pilihanAktif[bagian.id];
+    }
+    paketAktif = ""; tandaiPaket();
+    perbarui();
+  });
+  row.appendChild(sel);
+
+  var qty = document.createElement("div"); qty.className = "qty"; qty.id = "qty-" + bagian.id;
+  var kurang = document.createElement("button"); kurang.type = "button"; kurang.textContent = "−";
+  kurang.setAttribute("aria-label", "Kurangi jumlah " + bagian.judul);
+  var nilai = document.createElement("span"); nilai.className = "qty-val"; nilai.id = "qtyval-" + bagian.id; nilai.textContent = "1";
+  var tambah = document.createElement("button"); tambah.type = "button"; tambah.textContent = "+";
+  tambah.setAttribute("aria-label", "Tambah jumlah " + bagian.judul);
+  kurang.addEventListener("click", function(){ ubahJumlah(bagian.id, -1); });
+  tambah.addEventListener("click", function(){ ubahJumlah(bagian.id, 1); });
+  qty.appendChild(kurang); qty.appendChild(nilai); qty.appendChild(tambah);
+  row.appendChild(qty);
+  kartu.appendChild(row);
+
+  var detail = document.createElement("div"); detail.className = "detail-pilihan"; detail.id = "detail-" + bagian.id;
+  kartu.appendChild(detail);
+  return kartu;
+}
+
+function isiOpsiSelect(bagian, sel){
+  var nilaiLama = sel.value;
+  sel.innerHTML = "";
+  var kosong = document.createElement("option");
+  kosong.value = "";
+  kosong.textContent = bagian.pilihan.length
+    ? "— Tidak pakai —"
+    : "— Belum ada stok Sinergi di bagian ini —";
+  sel.appendChild(kosong);
+  bagian.pilihan.forEach(function(p){
+    var o = document.createElement("option");
+    o.value = p.id;
+    var teks = p.nama + " — " + (p.harga ? rupiah(p.harga) : (p.sumber === "stok" ? "harga tanya admin" : "Rp0"));
+    if(p.sumber === "stok"){
+      teks += p.habis ? "  [STOK HABIS]" : "  [Stok Sinergi" + (p.stokInfo ? " · " + p.stokInfo : "") + "]";
+    }
+    o.textContent = teks;
+    sel.appendChild(o);
+  });
+  if(nilaiLama && pilihanById(bagian, nilaiLama)) sel.value = nilaiLama;
+}
+
+function buatKartuJasa(){
+  var kartu = document.createElement("section");
+  kartu.className = "kartu terpilih"; kartu.id = "kartu-jasa";
+  var head = document.createElement("div"); head.className = "kartu-head";
+  var ikon = document.createElement("div"); ikon.className = "kartu-ikon"; ikon.innerHTML = IKON.jasa;
+  var teks = document.createElement("div");
+  var h = document.createElement("h3"); h.textContent = "Jasa Rakit & Install";
+  var p = document.createElement("p"); p.textContent = "Dikerjakan teknisi Sinergi, atau rakit sendiri bila Antum bisa.";
+  teks.appendChild(h); teks.appendChild(p);
+  var sub = document.createElement("div"); sub.className = "kartu-subtotal"; sub.id = "sub-jasa";
+  head.appendChild(ikon); head.appendChild(teks); head.appendChild(sub);
+  kartu.appendChild(head);
+  var grid = document.createElement("div"); grid.className = "jasa-grid"; grid.id = "jasaGrid";
+  JASA.forEach(function(j){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "jasa"; btn.id = "jasa-" + j.id;
+    btn.setAttribute("aria-pressed", "false");
+    var radio = document.createElement("span"); radio.className = "radio";
+    var isi = document.createElement("span");
+    var b = document.createElement("b"); b.textContent = j.nama;
+    var small = document.createElement("small"); small.textContent = j.spek;
+    isi.appendChild(b); isi.appendChild(small);
+    var harga = document.createElement("span"); harga.className = "jasa-harga";
+    harga.textContent = j.harga ? rupiah(j.harga) : "Rp0";
+    btn.appendChild(radio); btn.appendChild(isi); btn.appendChild(harga);
+    btn.addEventListener("click", function(){
+      jasaAktif = j.id; paketAktif = ""; tandaiPaket(); perbarui();
+    });
+    grid.appendChild(btn);
+  });
+  kartu.appendChild(grid);
+  return kartu;
+}
+
+BAGIAN.forEach(function(b){ daftarBox.appendChild(buatKartuBagian(b)); });
+daftarBox.appendChild(buatKartuJasa());
+
+/* ---------- paket cepat ---------- */
+var paketGrid = document.getElementById("paketGrid");
+/* Pilihan paket mengikuti data yang sedang tampil: pilihan contoh
+   paket dipakai bila masih ada dan stoknya tersedia; bila bagian itu
+   sudah diganti produk stokis (atau contohnya habis), diambil produk
+   tersedia termurah di bagian tersebut. Stok habis tidak pernah
+   dipilihkan otomatis. */
+function pilihanPaketUntuk(bagianId, idContoh){
+  var bagian = bagianById(bagianId);
+  if(!bagian) return null;
+  var p = pilihanById(bagian, idContoh);
+  if(p && !p.habis) return p;
+  var kandidat = bagian.pilihan.filter(function(x){ return !x.habis && x.harga > 0; });
+  if(!kandidat.length) return null;
+  kandidat.sort(function(a, b){ return a.harga - b.harga; });
+  return kandidat[0];
+}
+function totalPaket(paket){
+  var total = 0;
+  Object.keys(paket.isi).forEach(function(bid){
+    var p = pilihanPaketUntuk(bid, paket.isi[bid][0]);
+    if(p) total += p.harga * batasiJumlah(p, paket.isi[bid][1]);
+  });
+  JASA.forEach(function(j){ if(j.id === paket.jasa) total += j.harga; });
+  return total;
+}
+function segarkanTotalPaket(){
+  PAKET.forEach(function(paket){
+    var el = document.getElementById("paket-total-" + paket.id);
+    if(el) el.textContent = "Mulai " + rupiah(totalPaket(paket));
+  });
+}
+PAKET.forEach(function(paket){
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.className = "paket"; btn.id = "paket-" + paket.id;
+  var h = document.createElement("h3"); h.textContent = paket.nama;
+  var p = document.createElement("p"); p.textContent = paket.desc;
+  var total = document.createElement("div"); total.className = "paket-total";
+  total.id = "paket-total-" + paket.id;
+  total.textContent = "Mulai " + rupiah(totalPaket(paket));
+  var cta = document.createElement("span"); cta.className = "paket-cta"; cta.textContent = "Pakai paket ini";
+  btn.appendChild(h); btn.appendChild(p); btn.appendChild(total); btn.appendChild(cta);
+  btn.addEventListener("click", function(){ pakaiPaket(paket); });
+  paketGrid.appendChild(btn);
+});
+function tandaiPaket(){
+  PAKET.forEach(function(paket){
+    var el = document.getElementById("paket-" + paket.id);
+    if(el) el.classList.toggle("aktif", paket.id === paketAktif);
+  });
+}
+function pakaiPaket(paket){
+  pilihanAktif = {};
+  var kosong = [];
+  Object.keys(paket.isi).forEach(function(bid){
+    var p = pilihanPaketUntuk(bid, paket.isi[bid][0]);
+    if(p){
+      pilihanAktif[bid] = {pilihanId: p.id, jumlah: batasiJumlah(p, paket.isi[bid][1])};
+    } else {
+      kosong.push(bagianById(bid).judul);
+    }
+  });
+  jasaAktif = paket.jasa;
+  paketAktif = paket.id;
+  var keb = document.getElementById("kebutuhan");
+  if(paket.kebutuhan) keb.value = paket.kebutuhan;
+  sinkronSelect(); tandaiPaket(); perbarui();
+  tampilToast("Paket " + paket.nama + " terisi" +
+    (kosong.length ? ", kecuali " + kosong.join(", ") + " yang stoknya sedang habis/kosong" : "") +
+    ". Antum bisa mengganti tiap bagian di bawah.");
+  document.getElementById("daftarKomponen").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function sinkronSelect(){
+  BAGIAN.forEach(function(b){
+    var sel = document.getElementById("sel-" + b.id);
+    var aktif = pilihanAktif[b.id];
+    sel.value = aktif ? aktif.pilihanId : "";
+  });
+}
+function batasiJumlah(p, jumlah){
+  var maks = 20;
+  if(p && p.sumber === "stok" && typeof p.stok === "number" && p.stok > 0)
+    maks = Math.min(maks, p.stok);
+  return Math.min(maks, Math.max(1, jumlah));
+}
+function ubahJumlah(bagianId, delta){
+  var aktif = pilihanAktif[bagianId];
+  if(!aktif) return;
+  var p = pilihanById(bagianById(bagianId), aktif.pilihanId);
+  var baru = batasiJumlah(p, aktif.jumlah + delta);
+  if(delta > 0 && baru === aktif.jumlah && p && p.sumber === "stok" && p.stok > 0)
+    tampilToast("Stok " + p.nama + " tinggal " + p.stok + ", Antum. Jumlahnya tidak bisa melebihi stok.");
+  aktif.jumlah = baru;
+  paketAktif = ""; tandaiPaket();
+  perbarui();
+}
+
+/* ---------- hitung & tampilkan ---------- */
+function hitung(){
+  var baris = [], subtotal = 0;
+  BAGIAN.forEach(function(b){
+    var aktif = pilihanAktif[b.id];
+    if(!aktif) return;
+    var p = pilihanById(b, aktif.pilihanId);
+    if(!p) return;
+    var jumlahHarga = p.harga * aktif.jumlah;
+    subtotal += jumlahHarga;
+    baris.push({bagian:b.judul, nama:p.nama, jumlah:aktif.jumlah, hargaSatuan:p.harga,
+                total:jumlahHarga, sumber:p.sumber, kondisi:p.kondisi || "",
+                habis:!!p.habis, stokInfo:p.stokInfo || ""});
+  });
+  var jasa = null;
+  JASA.forEach(function(j){ if(j.id === jasaAktif) jasa = j; });
+  var jasaHarga = jasa ? jasa.harga : 0;
+  return {baris:baris, subtotal:subtotal, jasa:jasa, jasaHarga:jasaHarga, total:subtotal + jasaHarga};
+}
+
+function perbarui(){
+  var hasil = hitung();
+
+  BAGIAN.forEach(function(b){
+    var aktif = pilihanAktif[b.id];
+    var kartu = document.getElementById("kartu-" + b.id);
+    var sub = document.getElementById("sub-" + b.id);
+    var qty = document.getElementById("qty-" + b.id);
+    var qtyVal = document.getElementById("qtyval-" + b.id);
+    var detail = document.getElementById("detail-" + b.id);
+    detail.innerHTML = "";
+    if(aktif){
+      var p = pilihanById(b, aktif.pilihanId);
+      kartu.classList.add("terpilih");
+      qty.classList.remove("nonaktif");
+      qtyVal.textContent = aktif.jumlah;
+      sub.innerHTML = "";
+      var small = document.createElement("small"); small.textContent = "Subtotal bagian ini";
+      sub.appendChild(small);
+      sub.appendChild(document.createTextNode(rupiah(p.harga * aktif.jumlah)));
+      var badge = document.createElement("span");
+      badge.className = "badge " + (p.sumber === "stok" ? "badge-stok" : p.sumber === "katalog" ? "badge-katalog" : "badge-contoh");
+      badge.textContent = labelSumber(p) + (p.stokInfo ? " · " + p.stokInfo : "");
+      detail.appendChild(badge);
+      if(p.kondisi){
+        var bk = document.createElement("span");
+        bk.className = "badge " + (p.kondisi === "Second" ? "badge-second" : "badge-katalog");
+        bk.textContent = p.kondisi;
+        detail.appendChild(bk);
+      }
+      if(p.habis){
+        var bh = document.createElement("span");
+        bh.className = "badge badge-habis";
+        bh.textContent = "Stok habis — tanya restock/pengganti via WhatsApp";
+        detail.appendChild(bh);
+      }
+      var spek = document.createElement("span");
+      spek.textContent = p.spek + (aktif.jumlah > 1 ? "  ·  " + aktif.jumlah + " × " + rupiah(p.harga) : "");
+      detail.appendChild(spek);
+    } else {
+      kartu.classList.remove("terpilih");
+      qty.classList.add("nonaktif");
+      qtyVal.textContent = "–";
+      sub.textContent = "";
+      if(!b.pilihan.length){
+        var belum = document.createElement("span");
+        belum.textContent = "Belum ada stok Sinergi untuk bagian ini. " +
+          "Tanya ketersediaannya lewat WhatsApp, Antum — atau lewati bagian ini bila sudah punya.";
+        detail.appendChild(belum);
+      }
+    }
+  });
+
+  JASA.forEach(function(j){
+    var el = document.getElementById("jasa-" + j.id);
+    var aktifJasa = j.id === jasaAktif;
+    el.classList.toggle("aktif", aktifJasa);
+    el.setAttribute("aria-pressed", aktifJasa ? "true" : "false");
+  });
+  var subJasa = document.getElementById("sub-jasa");
+  subJasa.innerHTML = "";
+  var smallJ = document.createElement("small"); smallJ.textContent = "Subtotal jasa";
+  subJasa.appendChild(smallJ);
+  subJasa.appendChild(document.createTextNode(rupiah(hasil.jasaHarga)));
+
+  var box = document.getElementById("rincianBox");
+  box.innerHTML = "";
+  if(!hasil.baris.length){
+    var kosong = document.createElement("p");
+    kosong.className = "rincian-kosong";
+    kosong.textContent = "Belum ada komponen dipilih, Antum. Tekan salah satu Paket Cepat di atas, atau pilih komponennya satu per satu — rinciannya akan muncul di sini.";
+    box.appendChild(kosong);
+  } else {
+    var ul = document.createElement("ul"); ul.className = "rincian";
+    hasil.baris.forEach(function(r){
+      var li = document.createElement("li");
+      var nama = document.createElement("span"); nama.className = "r-nama";
+      var b = document.createElement("b"); b.textContent = r.bagian + ": ";
+      nama.appendChild(b);
+      nama.appendChild(document.createTextNode(r.nama + (r.jumlah > 1 ? " × " + r.jumlah : "")));
+      var small = document.createElement("small");
+      small.textContent = (r.jumlah > 1 ? rupiah(r.hargaSatuan) + " per buah · " : "") +
+        (r.sumber === "stok" ? "Stok Sinergi" + (r.stokInfo ? " · " + r.stokInfo : "") :
+         r.sumber === "katalog" ? "Harga katalog contoh" : "Contoh harga") +
+        (r.kondisi ? " · " + r.kondisi : "") +
+        (r.habis ? " · STOK HABIS" : "");
+      nama.appendChild(small);
+      var harga = document.createElement("span"); harga.className = "r-harga";
+      harga.textContent = rupiah(r.total);
+      li.appendChild(nama); li.appendChild(harga);
+      ul.appendChild(li);
+    });
+    if(hasil.jasa && hasil.jasaHarga > 0){
+      var liJ = document.createElement("li");
+      var namaJ = document.createElement("span"); namaJ.className = "r-nama";
+      var bJ = document.createElement("b"); bJ.textContent = "Jasa: ";
+      namaJ.appendChild(bJ);
+      namaJ.appendChild(document.createTextNode(hasil.jasa.nama));
+      var hargaJ = document.createElement("span"); hargaJ.className = "r-harga";
+      hargaJ.textContent = rupiah(hasil.jasaHarga);
+      liJ.appendChild(namaJ); liJ.appendChild(hargaJ);
+      ul.appendChild(liJ);
+    }
+    box.appendChild(ul);
+  }
+
+  document.getElementById("subtotalKomponen").textContent = rupiah(hasil.subtotal);
+  document.getElementById("subtotalJasa").textContent = rupiah(hasil.jasaHarga);
+  document.getElementById("totalEstimasi").textContent = rupiah(hasil.total);
+  document.getElementById("stickyTotal").textContent = rupiah(hasil.total);
+
+  var namaCetak = document.getElementById("namaPelanggan").value.trim();
+  document.getElementById("printTanggal").textContent =
+    new Date().toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"}) +
+    (namaCetak ? " · untuk " + namaCetak : "");
+  var tautan = "https://wa.me/" + WA_TUJUAN + "?text=" + encodeURIComponent(teksEstimasi(hasil, true));
+  document.getElementById("btnWa").href = tautan;
+  document.getElementById("btnWaSticky").href = tautan;
+}
+
+/* ---------- teks rincian (WhatsApp & salin) ---------- */
+function teksEstimasi(hasil, untukWa){
+  hasil = hasil || hitung();
+  var nama = document.getElementById("namaPelanggan").value.trim();
+  var kebutuhan = document.getElementById("kebutuhan").value;
+  var tebal = function(t){ return untukWa ? "*" + t + "*" : t; };
+  var baris = [];
+  baris.push("Assalamu'alaikum, Sinergi. Saya mau pesan rakit PC dengan estimasi berikut:");
+  baris.push("");
+  baris.push(tebal("ESTIMASI RAKIT PC — SINERGI"));
+  if(nama) baris.push("Nama: " + nama);
+  if(kebutuhan) baris.push("Kebutuhan: " + kebutuhan);
+  baris.push("");
+  if(hasil.baris.length){
+    hasil.baris.forEach(function(r, i){
+      baris.push((i + 1) + ". " + r.bagian + ": " + r.nama +
+        (r.jumlah > 1 ? " × " + r.jumlah : "") + " — " + rupiah(r.total) +
+        (r.sumber === "stok" ? " (Stok Sinergi" + (r.stokInfo ? ", " + r.stokInfo.toLowerCase() : "") + ")" : "") +
+        (r.habis ? " — STOK HABIS, mohon info restock/penggantinya" : ""));
+    });
+  } else {
+    baris.push("(Belum memilih komponen — mohon dibantu pilihkan sesuai kebutuhan dan dana.)");
+  }
+  baris.push("");
+  baris.push("Subtotal komponen: " + rupiah(hasil.subtotal));
+  baris.push("Jasa: " + (hasil.jasa ? hasil.jasa.nama : "-") + " — " + rupiah(hasil.jasaHarga));
+  baris.push(tebal("Total estimasi: " + rupiah(hasil.total)));
+  baris.push("");
+  baris.push(modeStok
+    ? "Catatan: harga komponen mengikuti Database Stok Sinergi (stokis) saat estimasi ini dibuat. Mohon konfirmasi harga akhir, ketersediaan stok, dan kecocokan komponennya. Pembelian tatap muka setelah sepakat. Jazakumullah khairan."
+    : "Catatan: database stokis sedang kosong, jadi harga di atas adalah katalog/contoh harga dan bisa berubah mengikuti stok. Mohon konfirmasi harga akhir, ketersediaan stok, dan kecocokan komponennya. Pembelian tatap muka setelah sepakat. Jazakumullah khairan.");
+  return baris.join("\n");
+}
+
+/* ---------- tombol aksi ---------- */
+var toastTimer = null;
+function tampilToast(pesan){
+  var toast = document.getElementById("toast");
+  toast.textContent = pesan;
+  toast.classList.add("tampil");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove("tampil"); }, 3200);
+}
+document.getElementById("btnSalin").addEventListener("click", function(){
+  var teks = teksEstimasi(null, false);
+  function berhasil(){ tampilToast("Rincian estimasi tersalin. Tinggal tempel untuk disampaikan ke pelanggan."); }
+  function cadangan(){
+    var ta = document.createElement("textarea");
+    ta.value = teks; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); berhasil(); }
+    catch(e){ tampilToast("Gagal menyalin otomatis. Silakan salin rincian di layar secara manual."); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(teks).then(berhasil, cadangan);
+  } else cadangan();
+});
+document.getElementById("btnUlang").addEventListener("click", function(){
+  pilihanAktif = {}; jasaAktif = "rakit-install"; paketAktif = "";
+  document.getElementById("namaPelanggan").value = "";
+  document.getElementById("kebutuhan").value = "";
+  sinkronSelect(); tandaiPaket(); perbarui();
+  tampilToast("Estimasi dikosongkan. Silakan mulai lagi, Antum.");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+document.getElementById("namaPelanggan").addEventListener("input", perbarui);
+document.getElementById("kebutuhan").addEventListener("change", perbarui);
+
+/* ============================================================
+   DATABASE SPAREPART DARI STOKIS
+   Setiap halaman dibuka (dan setiap tombol Muat Ulang Data Stok
+   ditekan), halaman ini mengambil Database Stok Sinergi — hasil
+   sinkron aplikasi stokis lewat admin katalog — tab "Stok Produk"
+   kolom A–K: Tampil | Kategori | Nama Produk | Spesifikasi |
+   Harga | Harga Coret | Stok | Status Stok | Kondisi |
+   Link Foto | Keterangan. Hanya baris Tampil = Ya yang dipakai.
+   Produk stokis masuk ke bagian komponennya berdasarkan kategori
+   dan nama produk, memakai harga & stok terbaru, berlabel
+   Stok Sinergi. Stok habis ditandai dan tidak dipilihkan
+   otomatis. Pilihan contoh hanya cadangan bila database stokis
+   masih kosong; bila database sudah berisi, bagian yang belum
+   ada stoknya tampil kosong/tidak tersedia, bukan diisi contoh.
+   ============================================================ */
+function cellText(cell){
+  if(!cell || cell.v === null || cell.v === undefined) return "";
+  return String(cell.v).trim();
+}
+function cellNumber(cell){
+  if(!cell || cell.v === null || cell.v === undefined || cell.v === "") return null;
+  if(typeof cell.v === "number") return cell.v;
+  var t = String(cell.v).trim().replace(/^rp\.?\s*/i, "").replace(/\s/g, "");
+  if(!t) return null;
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+  else if(/^-?\d+(,\d+)?$/.test(t)) t = t.replace(",", ".");
+  else t = t.replace(/[^0-9.]/g, "");
+  var n = parseFloat(t);
+  return isNaN(n) ? null : n;
+}
+function slugify(t){
+  return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "produk";
+}
+/* Kategori khusus yang ditulis admin/stokis langsung menentukan bagian.
+   Kategori umum stokis (Laptop, Komputer & Monitor, Komponen & Upgrade,
+   Aksesoris, Printer & Jaringan, Sparepart) tidak menentukan — bagiannya
+   ditebak dari nama produk. */
+var KATEGORI_BAGIAN = {
+  "prosesor":"prosesor", "processor":"prosesor", "cpu":"prosesor",
+  "motherboard":"motherboard", "mainboard":"motherboard", "mobo":"motherboard",
+  "ram":"ram", "memory":"ram", "memori":"ram",
+  "ssd":"penyimpanan", "hdd":"penyimpanan", "penyimpanan":"penyimpanan",
+  "storage":"penyimpanan", "harddisk":"penyimpanan",
+  "vga":"vga", "vga-card":"vga", "kartu-grafis":"vga",
+  "casing":"casing", "case":"casing", "casing-pc":"casing",
+  "psu":"psu", "power-supply":"psu",
+  "pendingin":"pendingin", "cooler":"pendingin", "fan":"pendingin",
+  "monitor":"monitor", "layar":"monitor",
+  "keyboard":"keyboard", "mouse":"mouse",
+  "headset":"audio", "speaker":"audio", "audio":"audio",
+  "ups":"ups", "perangkat-lain":"lain", "lainnya":"lain"
+};
+function tebakBagianDariTeks(teks){
+  var n = " " + String(teks || "").toLowerCase() + " ";
+  if(/mousepad|mouse pad|desk mat/.test(n)) return "lain";
+  if(/harddisk eksternal|hdd eksternal|hard disk eksternal|ssd eksternal/.test(n)) return "lain";
+  if(/layar laptop|panel lcd|layar hp|baterai laptop|charger laptop|adaptor laptop|cooling pad/.test(n)) return "lain";
+  if(/prosesor|processor|\bcpu\b|core i[3579]|ryzen|athlon|pentium|celeron|xeon|\bi[3579][-\s]\d{4}/.test(n)) return "prosesor";
+  if(/motherboard|mainboard|\bmobo\b/.test(n)) return "motherboard";
+  if(/\bvga\b|rtx|gtx|radeon|graphics card|kartu grafis/.test(n)) return "vga";
+  if(/power supply|\bpsu\b/.test(n)) return "psu";
+  if(/casing|case pc|pc case/.test(n)) return "casing";
+  if(/pendingin|cooler|heatsink|\baio\b|liquid cool|fan casing|kipas casing|thermal paste/.test(n)) return "pendingin";
+  if(/\bram\b|\bmemory\b|ddr[345]\b|sodimm/.test(n)) return "ram";
+  if(/\bssd\b|nvme|harddisk|hard disk|\bhdd\b/.test(n)) return "penyimpanan";
+  if(/monitor|layar led|led monitor/.test(n)) return "monitor";
+  if(/keyboard/.test(n)) return "keyboard";
+  if(/\bmouse\b/.test(n)) return "mouse";
+  if(/headset|headphone|speaker|earphone|\btws\b|soundbar|mikrofon|microphone/.test(n)) return "audio";
+  if(/\bups\b|stabilizer|stavolt/.test(n)) return "ups";
+  return null;
+}
+function tebakBagian(nama, kategori, spek){
+  var dariKategori = KATEGORI_BAGIAN[slugify(kategori)];
+  if(dariKategori) return dariKategori;
+  var n = String(nama || "").toLowerCase();
+  /* Unit utuh bukan komponen rakitan: masuk Perangkat Lain, jangan
+     sampai speknya (Ryzen/RAM/SSD) menariknya ke bagian komponen. */
+  if(/pc rakitan|rakitan pc|pc gaming|pc kantor|all in one|all-in-one|mini pc/.test(n))
+    return "lain";
+  if(/laptop|notebook/.test(n) &&
+     !/baterai|keyboard|layar|panel|charger|adaptor|\bram\b|\bssd\b|harddisk|pendingin|cooling/.test(n))
+    return "lain";
+  return tebakBagianDariTeks(nama) || tebakBagianDariTeks(spek) || "lain";
+}
+function parseProdukStok(text){
+  var start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if(start === -1 || end <= start) throw new Error("Format data stok tidak dikenal");
+  var data = JSON.parse(text.slice(start, end + 1));
+  var rows = (data && data.table && data.table.rows) || [];
+  var perBagian = {};
+  var total = 0, tersedia = 0, habis = 0;
+  var terlihat = {};
+  rows.forEach(function(row){
+    var c = (row && row.c) || [];
+    var tampil = cellText(c[0]).toLowerCase();
+    if(tampil === "tampil") return; /* baris header */
+    if(["ya", "yes", "true", "1", "tampil"].indexOf(tampil) === -1) return;
+    var nama = cellText(c[2]);
+    if(!nama || nama.toLowerCase() === "nama produk") return;
+    var kategori = cellText(c[1]);
+    var spek = cellText(c[3]);
+    var harga = cellNumber(c[4]);
+    var hargaCoret = cellNumber(c[5]);
+    var stok = cellNumber(c[6]);
+    var statusStok = cellText(c[7]);
+    var kondisi = /bekas|second|seken/i.test(cellText(c[8])) ? "Second" : "Baru";
+    var keterangan = cellText(c[10]);
+    var bagianId = tebakBagian(nama, kategori, spek);
+    var stokHabis = (stok !== null && stok <= 0) ||
+      /habis|kosong|out of stock|tidak tersedia/i.test(statusStok);
+    var stokInfo = stokHabis ? "Stok habis" :
+      (stok !== null ? "Stok " + Math.round(stok) : statusStok);
+    var spekTampil = spek || keterangan || "Produk dari Database Stok Sinergi";
+    if(hargaCoret && harga && hargaCoret > harga)
+      spekTampil += " · harga coret " + rupiah(hargaCoret);
+    var produk = {
+      id: "stok-" + bagianId + "-" + slugify(nama),
+      nama: nama, spek: spekTampil,
+      harga: harga && harga > 0 ? Math.round(harga) : 0,
+      sumber: "stok", kondisi: kondisi,
+      stok: stok === null ? null : Math.round(stok),
+      stokInfo: stokInfo, habis: stokHabis
+    };
+    /* Nama sama di bagian yang sama: baris terakhir yang dipakai,
+       supaya muat ulang tidak menggandakan pilihan. */
+    var kunci = bagianId + "|" + nama.toLowerCase();
+    if(!perBagian[bagianId]) perBagian[bagianId] = [];
+    if(terlihat[kunci]){
+      var lama = terlihat[kunci];
+      perBagian[bagianId][perBagian[bagianId].indexOf(lama)] = produk;
+    } else {
+      perBagian[bagianId].push(produk);
+    }
+    terlihat[kunci] = produk;
+  });
+  Object.keys(perBagian).forEach(function(bid){
+    perBagian[bid].sort(function(a, b){
+      if(a.habis !== b.habis) return a.habis ? 1 : -1;
+      var ha = a.harga || Infinity, hb = b.harga || Infinity;
+      if(ha !== hb) return ha - hb;
+      return a.nama.localeCompare(b.nama, "id");
+    });
+    perBagian[bid].forEach(function(p){
+      total++;
+      if(p.habis) habis++; else tersedia++;
+    });
+  });
+  return {perBagian: perBagian, total: total, tersedia: tersedia, habis: habis};
+}
+function segarkanPilihan(){
+  BAGIAN.forEach(function(b){
+    isiOpsiSelect(b, document.getElementById("sel-" + b.id));
+  });
+  sinkronSelect();
+  segarkanTotalPaket();
+  perbarui();
+}
+/* Terapkan produk stokis. Bila database berisi produk, semua
+   bagian memakai produk stokis dan bagian tanpa stok tampil
+   kosong. Pilihan contoh hanya kembali tampil bila database
+   stokis kosong. Pilihan Antum yang sedang aktif dipertahankan
+   bila produknya masih ada (dicocokkan dari id, lalu dari nama). */
+function terapkanProdukStok(hasil){
+  var namaTerpilih = {};
+  BAGIAN.forEach(function(b){
+    var aktif = pilihanAktif[b.id];
+    if(aktif){
+      var p = pilihanById(b, aktif.pilihanId);
+      if(p) namaTerpilih[b.id] = p.nama.toLowerCase();
+    }
+  });
+  BAGIAN.forEach(function(b){
+    b.pilihan = hasil.total > 0
+      ? (hasil.perBagian[b.id] || []).slice()
+      : CONTOH_PILIHAN[b.id].slice();
+  });
+  var adaYangLepas = false;
+  Object.keys(pilihanAktif).forEach(function(bid){
+    var bagian = bagianById(bid);
+    var aktif = pilihanAktif[bid];
+    var p = pilihanById(bagian, aktif.pilihanId);
+    if(!p && namaTerpilih[bid]){
+      bagian.pilihan.forEach(function(x){
+        if(x.nama.toLowerCase() === namaTerpilih[bid]) p = x;
+      });
+      if(p) aktif.pilihanId = p.id;
+    }
+    if(!p){
+      delete pilihanAktif[bid];
+      adaYangLepas = true;
+    } else {
+      aktif.jumlah = batasiJumlah(p, aktif.jumlah);
+    }
+  });
+  if(adaYangLepas){ paketAktif = ""; tandaiPaket(); }
+  modeStok = hasil.total > 0;
+  jumlahProdukStok = hasil.total;
+  segarkanPilihan();
+}
+function aturStatusStok(jenis, html){
+  var bar = document.getElementById("stokBar");
+  bar.className = "stok-bar" + (jenis ? " " + jenis : "");
+  document.getElementById("statusStok").innerHTML = html;
+  document.getElementById("btnMuatStok").disabled = jenis === "memuat";
+}
+function jamSekarang(){
+  return new Date().toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"});
+}
+var sedangMuatStok = false;
+function muatStok(dariTombol){
+  if(sedangMuatStok) return;
+  if(!window.fetch){
+    aturStatusStok("gagal", "<b>Browser ini tidak bisa memuat data stok otomatis.</b> " +
+      "Pilihan contoh ditampilkan sebagai cadangan; harga dan stok terbaru silakan tanya lewat WhatsApp, Antum.");
+    return;
+  }
+  sedangMuatStok = true;
+  aturStatusStok("memuat", "<b>Memuat data stok dari stokis…</b> " +
+    "Pilihan komponen otomatis memakai harga dan stok terbaru dari Database Stok Sinergi.");
+  var url = "https://docs.google.com/spreadsheets/d/" + STOCK_SHEET_ID +
+    "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent("Stok Produk") +
+    "&_=" + Date.now();
+  var selesai = false;
+  var timer = setTimeout(function(){
+    if(selesai) return;
+    selesai = true;
+    sedangMuatStok = false;
+    gagalMuatStok();
+  }, 12000);
+  function gagalMuatStok(){
+    aturStatusStok("gagal", "<b>Gagal memuat data stok dari stokis.</b> " +
+      (pernahMuatStok
+        ? "Data stok terakhir yang berhasil dimuat tetap ditampilkan."
+        : "Pilihan contoh ditampilkan sebagai cadangan.") +
+      " Tekan <b>Muat Ulang Data Stok</b> untuk mencoba lagi, Antum.");
+    if(dariTombol) tampilToast("Gagal memuat data stok. Coba tekan Muat Ulang lagi, Antum.");
+  }
+  fetch(url, {cache: "no-store"}).then(function(res){
+    if(!res.ok) throw new Error("Sheets " + res.status);
+    return res.text();
+  }).then(function(text){
+    if(selesai) return;
+    selesai = true;
+    clearTimeout(timer);
+    sedangMuatStok = false;
+    var hasil = parseProdukStok(text);
+    pernahMuatStok = true;
+    terapkanProdukStok(hasil);
+    if(hasil.total > 0){
+      var bagianKosong = BAGIAN.filter(function(b){ return !hasil.perBagian[b.id]; })
+        .map(function(b){ return b.judul; });
+      aturStatusStok("live",
+        "<b>Data stokis termuat</b> pukul " + jamSekarang() + ": " + hasil.total +
+        " produk berlabel <b>Stok Sinergi</b> (" + hasil.tersedia + " tersedia" +
+        (hasil.habis ? ", " + hasil.habis + " stok habis ditandai" : "") +
+        ") dengan harga dan stok terbaru." +
+        (bagianKosong.length
+          ? " Bagian yang belum ada stoknya (" + bagianKosong.join(", ") +
+            ") tampil kosong — silakan tanya ketersediaannya lewat WhatsApp, Antum."
+          : " Semua bagian komponen sudah memakai stok Sinergi."));
+      if(dariTombol)
+        tampilToast("Data stok terbaru termuat: " + hasil.total + " produk Stok Sinergi.");
+    } else {
+      aturStatusStok("",
+        "<b>Database Stok Sinergi masih kosong</b> (dicek pukul " + jamSekarang() +
+        "), jadi pilihan di bawah adalah <b>contoh cadangan</b>. Begitu stokis " +
+        "menyinkronkan stoknya, produknya otomatis tampil di sini berlabel " +
+        "<b>Stok Sinergi</b> — tekan <b>Muat Ulang Data Stok</b> untuk mengecek lagi.");
+      if(dariTombol)
+        tampilToast("Database stokis masih kosong, Antum. Pilihan contoh tetap ditampilkan.");
+    }
+  }).catch(function(){
+    if(selesai) return;
+    selesai = true;
+    clearTimeout(timer);
+    sedangMuatStok = false;
+    gagalMuatStok();
+  });
+}
+document.getElementById("btnMuatStok").addEventListener("click", function(){
+  muatStok(true);
+});
+perbarui();
+muatStok();
+</script>
+</body>
+</html>

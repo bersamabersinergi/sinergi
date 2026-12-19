@@ -18,6 +18,7 @@
   --shadow:0 2px 10px rgba(8,42,71,.08);
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--ink);
@@ -65,6 +66,25 @@ header{
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .header-note{margin:12px 0 0;color:#9fbcd6;font-size:.85rem;line-height:1.5;max-width:640px}
 
+/* ---------- Status sinkronisasi ---------- */
+.sync-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;margin-bottom:14px;
+  display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;
+}
+.sync-dot{width:16px;height:16px;border-radius:50%;flex:0 0 16px;margin-top:5px;background:#9aa7b4;box-shadow:0 0 0 4px #edf1f5}
+.sync-dot.ok{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.sync-dot.busy{background:var(--blue);box-shadow:0 0 0 4px #e1edf9;animation:syncPulse 1s ease-in-out infinite alternate}
+.sync-dot.err{background:var(--red);box-shadow:0 0 0 4px var(--red-bg)}
+@keyframes syncPulse{from{opacity:.45}to{opacity:1}}
+.sync-main{flex:1 1 260px;min-width:0}
+.sync-main h2{margin:0;font-size:1.08rem;font-weight:800;line-height:1.35}
+.sync-main p{margin:5px 0 0;color:var(--muted);line-height:1.6;font-size:.93rem}
+.sync-main p b{color:var(--ink)}
+.sync-actions{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto}
+.sync-actions .btn{flex:1 1 auto}
+@media (prefers-reduced-motion:reduce){.sync-dot.busy{animation:none}}
+
 /* ---------- Layout ---------- */
 main{max-width:1080px;margin:0 auto;padding:18px 16px 110px}
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -99,7 +119,7 @@ button.stat:hover{border-color:var(--blue)}
 .toolbar{display:grid;gap:12px}
 .search{position:relative}
 .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-input[type="search"],input[type="text"],input[type="number"],input[type="url"],select,textarea{
+input[type="search"],input[type="text"],input[type="number"],input[type="url"],input[type="password"],select,textarea{
   width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
   padding:11px 14px;font-size:1rem;
 }
@@ -306,7 +326,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-gold" id="btnExportTop">
+      <button type="button" class="btn btn-gold" id="btnConnectTop">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        <span id="btnConnectTopLabel">Hubungkan Database</span>
+      </button>
+      <button type="button" class="btn btn-ghostlight" id="btnExportTop">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
         Ekspor Template Web
       </button>
@@ -315,11 +339,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
         Tambah Barang
       </button>
     </div>
-    <p class="header-note">Catat stok di sini, lalu ekspor template-nya dan unggah lewat tombol <b>Impor Excel</b> di admin katalog website Sinergi. Data tersimpan otomatis di browser HP/komputer ini.</p>
+    <p class="header-note">Assalamu'alaikum, Antum. Hubungkan aplikasi ini ke Database Stok Sinergi dengan login admin katalog yang sama — setelah itu setiap barang ditambah, diubah, dihapus, stok masuk/keluar, dan hasil opname <b>otomatis terkirim</b> ke katalog website &amp; halaman estimasi, tanpa ekspor-impor manual.</p>
   </div>
 </header>
 
 <main>
+  <!-- Status sinkronisasi database -->
+  <section class="sync-card" aria-label="Status sinkronisasi database" aria-live="polite">
+    <div class="sync-dot" id="syncDot" aria-hidden="true"></div>
+    <div class="sync-main">
+      <h2 id="syncTitle">Database belum terhubung</h2>
+      <p id="syncDesc">Tekan <b>Hubungkan Database</b>, lalu masuk dengan username &amp; password admin katalog yang sama. Selama belum terhubung, aplikasi tetap jalan lokal di browser ini.</p>
+    </div>
+    <div class="sync-actions">
+      <button type="button" class="btn btn-primary" id="btnConnect">Hubungkan Database</button>
+      <button type="button" class="btn btn-primary" id="btnSyncNow" hidden>Sinkron Sekarang</button>
+      <button type="button" class="btn btn-outline" id="btnDisconnect" hidden>Putuskan</button>
+    </div>
+  </section>
+
   <!-- Ringkasan -->
   <section class="summary" aria-label="Ringkasan stok">
     <div class="stat">
@@ -445,16 +483,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
   <!-- ======= DATA ======= -->
   <section class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data">
     <div class="section-head">
-      <h2>Ekspor, Cadangan &amp; Pulihkan</h2>
-      <p>Data tersimpan di browser HP/komputer ini. Buat cadangan secara berkala, terutama sebelum ganti HP atau menghapus data browser.</p>
+      <h2>Sinkronisasi, Cadangan &amp; Pulihkan</h2>
+      <p>Setelah Antum menghubungkan database, perubahan stok terkirim otomatis ke Database Stok Sinergi yang dibaca katalog website &amp; estimasi.html. Data juga tetap tersimpan di browser HP/komputer ini — buat cadangan berkala, terutama sebelum ganti HP.</p>
     </div>
     <div class="data-grid">
       <div class="data-card">
         <h3>
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0f66b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
-          Ekspor Template Web
+          Ekspor Template Web (Manual)
         </h3>
-        <p>Mengunduh file CSV dengan kolom persis template admin katalog Sinergi. Status stok terisi otomatis: <b>Tersedia</b> bila stok lebih dari 0, <b>Habis</b> bila 0. Barang yang diatur Sembunyi tetap ikut dengan kolom Tampil = Tidak.</p>
+        <p>Cara manual bila Antum memerlukannya: mengunduh file CSV dengan kolom persis template admin katalog Sinergi. Bila database sudah terhubung, ekspor-impor ini <b>tidak perlu lagi</b> — data terkirim otomatis. Status stok terisi otomatis: <b>Tersedia</b> bila stok lebih dari 0, <b>Habis</b> bila 0.</p>
         <button type="button" class="btn btn-gold" id="btnExportData">Ekspor Template Web</button>
         <a class="btn btn-outline" href="https://bersamabersinergi.github.io/sinergi/admin.html" target="_blank" rel="noopener">Buka Admin Katalog Website</a>
       </div>
@@ -471,14 +509,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
       <div class="data-card">
         <h3>
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0f66b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="#0f66b8"/><circle cx="4.5" cy="12" r=".6" fill="#0f66b8"/><circle cx="4.5" cy="18" r=".6" fill="#0f66b8"/></svg>
-          Cara Memasukkan ke Website
+          Cara Menghubungkan Database
         </h3>
         <ol class="steps">
-          <li>Catat barang dan stoknya di aplikasi ini.</li>
-          <li>Tekan <b>Ekspor Template Web</b>, file CSV terunduh.</li>
-          <li>Buka <b>admin katalog website</b>, masuk dengan akun admin.</li>
-          <li>Tekan <b>Impor Excel</b>, pilih file CSV tadi, periksa pratinjaunya.</li>
-          <li>Tekan <b>Impor Sekarang</b> — katalog website langsung berubah mengikuti stok terbaru.</li>
+          <li>Tekan <b>Hubungkan Database</b> di bagian atas aplikasi ini.</li>
+          <li>Masuk dengan <b>username &amp; password admin katalog</b> yang sama seperti di admin.html. Sesi login hanya tersimpan di browser ini.</li>
+          <li>Semua barang Antum langsung disinkronkan ke Database Stok Sinergi — nama produk yang sama diperbarui, tidak dobel.</li>
+          <li>Selanjutnya setiap tambah/edit/hapus barang, stok masuk/keluar, dan opname terkirim <b>otomatis</b>. Barang yang stoknya ada tampil di website; stok habis tetap tercatat dengan status <b>Habis</b>.</li>
+          <li>Bila koneksi terputus, data tetap aman lokal — tekan <b>Sinkron Sekarang</b> saat internet kembali.</li>
         </ol>
       </div>
       <div class="data-card">
@@ -554,6 +592,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
           <button type="button" data-val="Ya" aria-pressed="true">Ya, Tampilkan</button>
           <button type="button" data-val="Tidak" aria-pressed="false">Tidak / Sembunyi</button>
         </div>
+        <div class="hint">Saat database terhubung, barang yang stoknya ada otomatis diatur tampil di website; stok habis tetap tercatat dengan status Habis.</div>
       </div>
       <div class="field">
         <label for="fLinkFoto">Link Foto</label>
@@ -624,6 +663,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
   </div>
 </div>
 
+<!-- ======= Modal hubungkan database ======= -->
+<div class="overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="loginTitle">Hubungkan Database</h2>
+        <p class="sub">Masuk dengan username &amp; password <b>admin katalog</b> yang sama, Antum. Setelah terhubung, stok terkirim otomatis ke Database Stok Sinergi — katalog website &amp; estimasi.html langsung mengikuti, tanpa ekspor-impor manual.</p>
+      </div>
+      <button type="button" class="close-btn" data-close aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="form-error" id="loginError" role="alert"></div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="loginUser">Username Admin</label>
+        <input type="text" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username admin katalog">
+      </div>
+      <div class="field">
+        <label for="loginPass">Password Admin</label>
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="Password admin katalog">
+        <div class="hint">Sesi login hanya tersimpan di browser stokis ini dan hilang saat tab ditutup. Password tidak ikut tersimpan di cadangan data.</div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-outline" data-close>Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnLoginSubmit">Hubungkan &amp; Sinkronkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -640,6 +710,8 @@ if(!Array.isArray(state.products)) state.products = [];
 if(!Array.isArray(state.mutations)) state.mutations = [];
 if(!state.opnameDraft || typeof state.opnameDraft !== "object") state.opnameDraft = {};
 if(typeof state.opnameCatatan !== "string") state.opnameCatatan = "";
+if(!Array.isArray(state.pendingDeletes)) state.pendingDeletes = [];
+if(typeof state.lastSync !== "string") state.lastSync = null;
 
 function load(){
   try{
@@ -974,9 +1046,10 @@ document.getElementById("btnOpApply").addEventListener("click", function(){
     state.opnameDraft = {};
     state.opnameCatatan = "";
     save(); renderAll();
+    queueFullSync("Hasil opname");
     toast(berubah.length
-      ? "Opname diterapkan. " + berubah.length + " barang stoknya diperbarui."
-      : "Opname diterapkan. Semua stok cocok dengan catatan.");
+      ? "Opname diterapkan. " + berubah.length + " barang stoknya diperbarui" + syncToastSuffix()
+      : "Opname diterapkan. Semua stok cocok dengan catatan" + syncToastSuffix());
   });
 });
 document.getElementById("btnOpExport").addEventListener("click", function(){
@@ -1080,7 +1153,8 @@ document.getElementById("btnBackup").addEventListener("click", function(){
     dieksporPada: new Date().toISOString(),
     products: state.products, mutations: state.mutations,
     opnameDraft: state.opnameDraft, opnameCatatan: state.opnameCatatan,
-    lastOpname: state.lastOpname
+    lastOpname: state.lastOpname, pendingDeletes: state.pendingDeletes,
+    lastSync: state.lastSync
   };
   download("cadangan-stokis-sinergi-" + todayStamp() + ".json",
     JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
@@ -1120,13 +1194,21 @@ restoreInput.addEventListener("change", function(){
       "File cadangan berisi " + bersih.length + " barang. Data yang sekarang (" +
       state.products.length + " barang) akan diganti seluruhnya dengan isi file cadangan.",
       "Ya, Pulihkan", true, function(){
+        var namaBaru = {};
+        bersih.forEach(function(x){ namaBaru[normalizeName(x.nama)] = true; });
+        state.products.forEach(function(x){
+          if(!namaBaru[normalizeName(x.nama)]) addPendingDelete(x.nama);
+        });
         state.products = bersih;
         state.mutations = Array.isArray(data.mutations) ? data.mutations : [];
         state.opnameDraft = (data.opnameDraft && typeof data.opnameDraft === "object") ? data.opnameDraft : {};
         state.opnameCatatan = typeof data.opnameCatatan === "string" ? data.opnameCatatan : "";
         state.lastOpname = data.lastOpname || null;
+        if(Array.isArray(data.pendingDeletes))
+          data.pendingDeletes.forEach(function(n){ addPendingDelete(n); });
         save(); renderAll();
-        toast("Data berhasil dipulihkan: " + bersih.length + " barang.");
+        queueFullSync("Data pulihan");
+        toast("Data berhasil dipulihkan: " + bersih.length + " barang" + syncToastSuffix());
       });
   };
   reader.readAsText(file);
@@ -1240,19 +1322,22 @@ document.getElementById("productForm").addEventListener("submit", function(e){
     var p = byId(editingId);
     if(!p){ closeOverlay(document.getElementById("formOverlay")); return; }
     var stokLama = p.stok;
+    var namaLama = p.nama;
     Object.assign(p, data);
     if(stok !== stokLama)
       addMutation(p, "edit", stok - stokLama, stokLama, stok, "Stok diubah lewat Edit Barang");
     save(); renderAll();
     closeOverlay(document.getElementById("formOverlay"));
-    toast("Perubahan “" + nama + "” tersimpan.");
+    queueProductSync(cloneProduct(p), namaLama);
+    toast("Perubahan “" + nama + "” tersimpan" + syncToastSuffix());
   } else {
     var baru = Object.assign({ id: uid(), createdAt: new Date().toISOString() }, data);
     state.products.push(baru);
     if(stok > 0) addMutation(baru, "awal", stok, 0, stok, "Stok awal saat barang ditambahkan");
     save(); renderAll();
     closeOverlay(document.getElementById("formOverlay"));
-    toast("Barang “" + nama + "” ditambahkan dengan stok " + num(stok) + ".");
+    queueProductSync(cloneProduct(baru), null);
+    toast("Barang “" + nama + "” ditambahkan dengan stok " + num(stok) + syncToastSuffix());
   }
 });
 
@@ -1314,8 +1399,9 @@ document.getElementById("btnSaveMutasi").addEventListener("click", function(){
     document.getElementById("mutasiCatatan").value.trim());
   save(); renderAll();
   closeOverlay(document.getElementById("mutasiOverlay"));
+  queueProductSync(cloneProduct(p), null);
   toast((mutasi.jenis === "masuk" ? "Stok masuk " : "Stok keluar ") + num(j) +
-    " unit. Stok “" + p.nama + "” sekarang " + num(p.stok) + ".");
+    " unit. Stok “" + p.nama + "” sekarang " + num(p.stok) + syncToastSuffix());
 });
 
 /* ================= Aksi kartu ================= */
@@ -1335,8 +1421,15 @@ document.addEventListener("click", function(e){
       "Ya, Hapus", true, function(){
         state.products = state.products.filter(function(x){ return x.id !== id; });
         delete state.opnameDraft[id];
+        var sisaSama = null;
+        state.products.forEach(function(x){
+          if(normalizeName(x.nama) === normalizeName(prod.nama)) sisaSama = x;
+        });
+        if(!sisaSama) addPendingDelete(prod.nama);
         save(); renderAll();
-        toast("Barang “" + prod.nama + "” dihapus.");
+        if(sisaSama) queueProductSync(cloneProduct(sisaSama), null);
+        else queueDeleteSync(prod.nama);
+        toast("Barang “" + prod.nama + "” dihapus" + syncToastSuffix());
       });
   }
 });
@@ -1386,6 +1479,399 @@ document.querySelectorAll(".tab").forEach(function(t){
   t.addEventListener("click", function(){ switchView(t.getAttribute("data-view")); });
 });
 
+/* ================= Sinkronisasi Database Stok Sinergi =================
+   Backend yang sama dengan admin katalog (admin.html): aksi
+   login/list/add/update/delete. Sesi login hanya di sessionStorage
+   browser ini (kunci yang sama dengan admin katalog). */
+var SYNC_API_URL = "https://script.google.com/macros/s/AKfycbwzaJuva_guWBEtUwRZRNS7rqZC2ctEOXiZZ5KCJ5hoDCAxMBRe7ndSgz2uWUoe9scfFg/exec";
+var SS_USER = "sinergi_admin_user";
+var SS_PASS = "sinergi_admin_pass";
+var syncCreds = null;
+var syncStatus = "disconnected"; /* disconnected|busy|synced|error */
+var syncMessage = "";
+var syncChain = Promise.resolve();
+var syncPending = 0;
+
+function normalizeName(nama){
+  return String(nama == null ? "" : nama).trim().toLowerCase().replace(/\s+/g, " ");
+}
+function cloneProduct(p){
+  return JSON.parse(JSON.stringify(p));
+}
+function syncToastSuffix(){
+  return syncCreds
+    ? " — sedang disinkronkan ke database."
+    : ". Database belum terhubung, data tersimpan lokal dulu.";
+}
+function addPendingDelete(nama){
+  var key = normalizeName(nama);
+  if(!key) return;
+  var ada = state.pendingDeletes.some(function(n){ return normalizeName(n) === key; });
+  if(!ada) state.pendingDeletes.push(String(nama).trim());
+}
+function removePendingDelete(nama){
+  var key = normalizeName(nama);
+  state.pendingDeletes = state.pendingDeletes.filter(function(n){
+    return normalizeName(n) !== key;
+  });
+}
+
+function renderSync(){
+  var dot = document.getElementById("syncDot");
+  var title = document.getElementById("syncTitle");
+  var desc = document.getElementById("syncDesc");
+  var btnConnect = document.getElementById("btnConnect");
+  var btnSyncNow = document.getElementById("btnSyncNow");
+  var btnDisconnect = document.getElementById("btnDisconnect");
+  var topLabel = document.getElementById("btnConnectTopLabel");
+  if(!dot) return;
+  btnConnect.hidden = !!syncCreds;
+  btnSyncNow.hidden = !syncCreds;
+  btnDisconnect.hidden = !syncCreds;
+  btnSyncNow.disabled = syncStatus === "busy";
+  btnSyncNow.textContent = syncStatus === "busy" ? "Menyinkronkan…" : "Sinkron Sekarang";
+  topLabel.textContent = syncCreds
+    ? (syncStatus === "busy" ? "Menyinkronkan…" : syncStatus === "error" ? "Sinkron Gagal — Coba Lagi" : "Database Terhubung")
+    : "Hubungkan Database";
+
+  if(!syncCreds){
+    dot.className = "sync-dot" + (syncStatus === "error" ? " err" : "");
+    title.textContent = syncStatus === "error" ? "Hubungan database terputus" : "Database belum terhubung";
+    desc.innerHTML = (syncStatus === "error" && syncMessage ? esc(syncMessage) + " " : "") +
+      "Tekan <b>Hubungkan Database</b>, lalu masuk dengan username &amp; password admin katalog yang sama. " +
+      "Setelah terhubung, setiap perubahan stok otomatis terkirim ke katalog website &amp; estimasi.html. " +
+      "Selama belum terhubung, aplikasi tetap jalan lokal di browser ini.";
+  } else if(syncStatus === "busy"){
+    dot.className = "sync-dot busy";
+    title.textContent = "Menyinkronkan ke Database Stok Sinergi…";
+    desc.innerHTML = esc(syncMessage || "Mohon tunggu sebentar, Antum. Data sedang dikirim ke database yang dibaca katalog website & estimasi.html.");
+  } else if(syncStatus === "error"){
+    dot.className = "sync-dot err";
+    title.textContent = "Sinkronisasi gagal";
+    desc.innerHTML = esc(syncMessage || "Data belum terkirim.") +
+      " Data Antum tetap aman tersimpan lokal" +
+      (state.lastSync ? " — terakhir tersinkron " + esc(fmtDate(state.lastSync)) : "") +
+      ". Periksa internet, lalu tekan <b>Sinkron Sekarang</b>.";
+  } else {
+    dot.className = "sync-dot ok";
+    title.textContent = "Tersinkron ke Database Stok Sinergi";
+    desc.innerHTML = "Terhubung sebagai <b>" + esc(syncCreds.username) + "</b>" +
+      (state.lastSync ? " • Terakhir sinkron " + esc(fmtDate(state.lastSync)) : "") +
+      ". Katalog website &amp; estimasi.html membaca data ini: stok yang ada tampil di website, stok habis tetap tercatat berstatus <b>Habis</b>.";
+  }
+}
+function setSync(status, message){
+  syncStatus = status;
+  syncMessage = message || "";
+  renderSync();
+}
+
+function syncApi(action, extra){
+  if(!syncCreds) return Promise.reject(new Error("Database belum terhubung. Tekan Hubungkan Database dulu, Antum."));
+  var payload = { action: action, username: syncCreds.username, password: syncCreds.password };
+  if(extra) for(var k in extra) payload[k] = extra[k];
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 45000) : null;
+  return fetch(SYNC_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.text();
+  }).then(function(text){
+    var data;
+    try{ data = JSON.parse(text); }
+    catch(e){ throw new Error("Server memberi jawaban yang tidak terbaca. Coba lagi sebentar lagi."); }
+    if(!data || data.ok !== true)
+      throw new Error((data && data.error) ? data.error : "Permintaan ke database gagal. Coba lagi.");
+    return data;
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    if(err && err.name === "AbortError")
+      throw new Error("Koneksi ke database terlalu lama. Periksa internet Antum lalu coba lagi.");
+    if(err instanceof TypeError)
+      throw new Error("Tidak bisa terhubung ke database. Periksa koneksi internet Antum.");
+    throw err;
+  });
+}
+
+function remotePayload(p){
+  var stok = Math.max(0, parseInt(p.stok, 10) || 0);
+  return {
+    tampil: "Ya",
+    kategori: p.kategori,
+    nama: p.nama,
+    spesifikasi: p.spesifikasi || "",
+    harga: Math.round(Number(p.harga) || 0),
+    harga_coret: Math.round(Number(p.hargaCoret) || 0),
+    stok: stok,
+    status_stok: stok > 0 ? "Tersedia" : "Habis",
+    kondisi: p.kondisi === "Bekas" ? "Bekas" : "Baru",
+    link_foto: p.linkFoto || "",
+    keterangan: p.keterangan || ""
+  };
+}
+function payloadExtra(produk, row){
+  var extra = { produk: produk };
+  for(var k in produk) extra[k] = produk[k];
+  if(row !== null && row !== undefined) extra.row = row;
+  return extra;
+}
+function findRemoteRows(remote, nama){
+  var key = normalizeName(nama);
+  return remote.filter(function(r){ return normalizeName(r.nama) === key; });
+}
+/* Hapus baris dari yang paling bawah agar nomor baris lain tidak bergeser. */
+function deleteRemoteRows(rows){
+  var sorted = rows.slice().sort(function(a,b){ return Number(b.row) - Number(a.row); });
+  var chain = Promise.resolve();
+  sorted.forEach(function(r){
+    chain = chain.then(function(){ return syncApi("delete", { row: r.row }); });
+  });
+  return chain;
+}
+
+/* Kirim satu barang: cocokkan nama (atau nama lama bila diganti),
+   perbarui bila sudah ada, tambah bila belum, bersihkan dobel. */
+function pushProduct(product, oldName){
+  return syncApi("list").then(function(data){
+    var remote = Array.isArray(data.produk) ? data.produk : [];
+    var matches = [];
+    if(oldName && normalizeName(oldName) !== normalizeName(product.nama))
+      matches = findRemoteRows(remote, oldName);
+    if(!matches.length) matches = findRemoteRows(remote, product.nama);
+    var produk = remotePayload(product);
+    if(!matches.length){
+      return syncApi("add", payloadExtra(produk, null));
+    }
+    var target = matches[0];
+    var extras = matches.slice(1).concat(
+      findRemoteRows(remote, product.nama).filter(function(r){
+        return matches.indexOf(r) === -1;
+      })
+    );
+    return syncApi("update", payloadExtra(produk, target.row)).then(function(){
+      return deleteRemoteRows(extras);
+    });
+  });
+}
+function pushDelete(nama){
+  return syncApi("list").then(function(data){
+    var remote = Array.isArray(data.produk) ? data.produk : [];
+    return deleteRemoteRows(findRemoteRows(remote, nama));
+  });
+}
+
+/* Sinkron penuh: hapus yang tertunda, lalu kirim semua barang lokal.
+   Produk database yang tidak ada di stokis dan tidak pernah dihapus
+   dari sini dibiarkan (mungkin dimasukkan lewat admin katalog). */
+function pushAll(label){
+  var localNames = {};
+  state.products.forEach(function(p){ localNames[normalizeName(p.nama)] = true; });
+  var toDelete = state.pendingDeletes.filter(function(n){
+    return !localNames[normalizeName(n)];
+  });
+  var step = Promise.resolve();
+  if(toDelete.length){
+    step = syncApi("list").then(function(data){
+      var remote = Array.isArray(data.produk) ? data.produk : [];
+      var rows = [];
+      toDelete.forEach(function(n){ rows = rows.concat(findRemoteRows(remote, n)); });
+      return deleteRemoteRows(rows);
+    }).then(function(){
+      toDelete.forEach(removePendingDelete);
+      save();
+    });
+  }
+  return step.then(function(){
+    return syncApi("list");
+  }).then(function(data){
+    var pool = (Array.isArray(data.produk) ? data.produk : []).slice();
+    var items = state.products.map(cloneProduct);
+    var chain = Promise.resolve();
+    items.forEach(function(p, idx){
+      chain = chain.then(function(){
+        setSync("busy", "Menyinkronkan barang " + (idx + 1) + " dari " + items.length +
+          " — “" + p.nama + "”. Mohon tunggu sebentar, Antum.");
+        var matches = findRemoteRows(pool, p.nama);
+        var produk = remotePayload(p);
+        if(!matches.length){
+          return syncApi("add", payloadExtra(produk, null));
+        }
+        var target = matches[0];
+        pool.splice(pool.indexOf(target), 1);
+        return syncApi("update", payloadExtra(produk, target.row));
+      });
+    });
+    return chain.then(function(){
+      /* Sisa baris bernama sama dengan barang lokal = dobel, bersihkan. */
+      var extras = pool.filter(function(r){ return localNames[normalizeName(r.nama)]; });
+      return deleteRemoteRows(extras);
+    });
+  });
+}
+
+function runSyncTask(label, taskFn, onFail){
+  if(!syncCreds){ renderSync(); return; }
+  syncPending++;
+  setSync("busy", label + " sedang dikirim ke Database Stok Sinergi…");
+  syncChain = syncChain.then(function(){
+    if(!syncCreds) return null;
+    return taskFn();
+  }).then(function(){
+    syncPending--;
+    if(syncPending <= 0){
+      syncPending = 0;
+      state.lastSync = new Date().toISOString();
+      save();
+      setSync("synced", "");
+    }
+  }).catch(function(err){
+    syncPending--;
+    if(syncPending < 0) syncPending = 0;
+    if(onFail) onFail();
+    if(err && /login salah/i.test(err.message || "")){
+      disconnectSync(true);
+      setSync("error", "Sesi login tidak cocok atau sudah berakhir. Hubungkan lagi dengan login admin katalog, Antum.");
+      toast("Sesi login database berakhir. Tekan Hubungkan Database untuk masuk lagi.");
+    } else {
+      setSync("error", (err && err.message) ? err.message : "Sinkronisasi gagal.");
+      toast("Sinkronisasi gagal: " + ((err && err.message) || "coba lagi") + " Data tetap aman lokal, tekan Sinkron Sekarang untuk mencoba lagi.");
+    }
+  });
+}
+function queueProductSync(product, oldName){
+  if(oldName && normalizeName(oldName) !== normalizeName(product.nama)){
+    var masihAda = state.products.some(function(x){
+      return normalizeName(x.nama) === normalizeName(oldName);
+    });
+    if(!syncCreds && !masihAda){ addPendingDelete(oldName); save(); }
+  }
+  runSyncTask("Barang “" + product.nama + "”", function(){
+    return pushProduct(product, oldName).then(function(){
+      removePendingDelete(product.nama);
+      if(oldName) removePendingDelete(oldName);
+      save();
+    });
+  }, function(){
+    if(oldName && normalizeName(oldName) !== normalizeName(product.nama)){
+      var masihAda = state.products.some(function(x){
+        return normalizeName(x.nama) === normalizeName(oldName);
+      });
+      if(!masihAda){ addPendingDelete(oldName); save(); }
+    }
+  });
+}
+function queueDeleteSync(nama){
+  runSyncTask("Penghapusan “" + nama + "”", function(){
+    return pushDelete(nama).then(function(){
+      removePendingDelete(nama);
+      save();
+    });
+  });
+}
+function queueFullSync(label){
+  runSyncTask(label || "Semua barang", function(){
+    return pushAll(label);
+  });
+}
+
+function disconnectSync(silent){
+  syncCreds = null;
+  try{ sessionStorage.removeItem(SS_USER); sessionStorage.removeItem(SS_PASS); }catch(e){}
+  if(!silent){
+    setSync("disconnected", "");
+    toast("Database diputuskan. Aplikasi kembali jalan lokal; data Antum tetap tersimpan di browser ini.");
+  }
+  renderSync();
+}
+
+function openLogin(){
+  document.getElementById("loginError").classList.remove("show");
+  try{
+    var u = sessionStorage.getItem(SS_USER);
+    if(u) document.getElementById("loginUser").value = u;
+  }catch(e){}
+  openOverlay("loginOverlay");
+  setTimeout(function(){
+    var el = document.getElementById("loginUser").value
+      ? document.getElementById("loginPass")
+      : document.getElementById("loginUser");
+    el.focus();
+  }, 60);
+}
+document.getElementById("btnConnect").addEventListener("click", openLogin);
+document.getElementById("btnConnectTop").addEventListener("click", function(){
+  if(syncCreds) queueFullSync("Semua barang");
+  else openLogin();
+});
+document.getElementById("btnSyncNow").addEventListener("click", function(){
+  queueFullSync("Semua barang");
+});
+document.getElementById("btnDisconnect").addEventListener("click", function(){
+  openConfirm("Putuskan Database?",
+    "Sinkronisasi otomatis berhenti dan sesi login dihapus dari browser ini. Data barang Antum tetap tersimpan lokal dan bisa disinkronkan lagi kapan saja dengan menghubungkan kembali.",
+    "Ya, Putuskan", false, function(){ disconnectSync(false); });
+});
+document.getElementById("loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var err = document.getElementById("loginError");
+  var username = document.getElementById("loginUser").value.trim();
+  var password = document.getElementById("loginPass").value;
+  if(!username || !password){
+    err.textContent = "Isi username dan password admin katalog terlebih dahulu, Antum.";
+    err.classList.add("show");
+    return;
+  }
+  err.classList.remove("show");
+  var btn = document.getElementById("btnLoginSubmit");
+  btn.disabled = true;
+  btn.textContent = "Memeriksa login…";
+  syncCreds = { username: username, password: password };
+  syncApi("login").then(function(){
+    try{
+      sessionStorage.setItem(SS_USER, username);
+      sessionStorage.setItem(SS_PASS, password);
+    }catch(e2){}
+    btn.disabled = false;
+    btn.textContent = "Hubungkan & Sinkronkan";
+    document.getElementById("loginPass").value = "";
+    closeOverlay(document.getElementById("loginOverlay"));
+    toast("Terhubung sebagai " + username + ". Semua barang Antum sedang disinkronkan ke database…");
+    queueFullSync("Semua barang");
+  }).catch(function(error){
+    syncCreds = null;
+    btn.disabled = false;
+    btn.textContent = "Hubungkan & Sinkronkan";
+    err.textContent = /login salah/i.test(error.message || "")
+      ? "Username atau password salah. Periksa lagi login admin katalog Antum, lalu coba kembali."
+      : error.message;
+    err.classList.add("show");
+    renderSync();
+  });
+});
+window.addEventListener("online", function(){
+  if(syncCreds && syncStatus === "error") queueFullSync("Semua barang");
+});
+
+/* Sesi yang masih ada di browser ini langsung dipakai lagi. */
+function initSyncSession(){
+  var u = null, p = null;
+  try{
+    u = sessionStorage.getItem(SS_USER);
+    p = sessionStorage.getItem(SS_PASS);
+  }catch(e){}
+  if(u && p){
+    syncCreds = { username: u, password: p };
+    setSync("busy", "Menyambung kembali ke Database Stok Sinergi sebagai " + u + "…");
+    queueFullSync("Semua barang");
+  } else {
+    renderSync();
+  }
+}
+
 /* ================= Inisialisasi ================= */
 var filterSel = document.getElementById("filterKategori");
 KATEGORI.forEach(function(k){
@@ -1404,6 +1890,7 @@ function renderAll(){
   renderHistory();
 }
 renderAll();
+initSyncSession();
 })();
 </script>
 </body>
